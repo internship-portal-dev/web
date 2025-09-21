@@ -8,10 +8,6 @@ node_modules
 /.svelte-kit
 /build
 
-# OS
-.DS_Store
-Thumbs.db
-
 # Env
 .env
 .env.*
@@ -21,3 +17,17 @@ Thumbs.db
 # Vite
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
+
+# Docker images
+*.tar
+intern-manager.tar
+
+# Docker build context (optional)
+.docker/
+
+# Other common ignores
+node_modules/
+.env
+.DS_Store
+*.log
+Thumbs.db
