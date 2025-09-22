@@ -174,8 +174,8 @@
                 <div class="flex flex-col lg:flex-row gap-4">
                     <div class="stats shadow w-full">
                         <div class="stat">
-                            <div class="stat-title">Tổng sinh viên</div>
-                            <div class="stat-value">{students.length}</div>
+                            <div class="stat-title">Ngừng thực tập</div>
+                            <div class="stat-value text-warning">{students.length}</div>
                             <div class="stat-desc">Toàn khoa</div>
                         </div>
                         <div class="stat">

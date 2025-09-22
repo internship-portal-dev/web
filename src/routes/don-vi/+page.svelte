@@ -83,6 +83,13 @@
     let studentModal: HTMLDialogElement;
     let timekeepingModal: HTMLDialogElement;
     let addHeadModal: HTMLDialogElement;
+    let addInternModal: HTMLDialogElement;
+
+    let newInternName: string = "";
+    let newInternCode: string = "";
+    let newInternFaculty: string = "";
+    let newInternBatch: string = "";
+    let newInternYear: number | null = null;
 
     function openStudentModal(student: Student) {
         selectedStudent = student;
@@ -94,6 +101,36 @@
     }
     function openAddHeadModal() {
         addHeadModal?.showModal();
+    }
+    function openAddInternModal() {
+        newInternName = "";
+        newInternCode = "";
+        newInternFaculty = "";
+        newInternBatch = "";
+        newInternYear = null;
+        addInternModal?.showModal();
+    }
+
+    function createIntern() {
+        if (!newInternName || !newInternCode) {
+            return;
+        }
+        const newStudent: Student = {
+            id: `s${Date.now()}`,
+            name: newInternName,
+            studentCode: newInternCode,
+            avatarUrl: "https://i.pravatar.cc/160?img=14",
+            faculty: newInternFaculty || "",
+            batch: newInternBatch || "",
+            year: newInternYear ?? 1,
+            status: "active",
+            hoursThisMonth: 0,
+            hoursTotal: 0
+        };
+        students = [newStudent, ...students];
+        // cập nhật options filter
+        // reactive statements sẽ tự cập nhật từ students
+        addInternModal?.close();
     }
 </script>
 
@@ -251,6 +288,7 @@
                             <button class="btn btn-outline">Xuất danh sách thực tập sinh</button>
                             <button class="btn btn-outline">Giao việc</button>
                             <button class="btn btn-outline" onclick={openAddHeadModal}>Thêm tài khoản trưởng đơn vị</button>
+                            <button class="btn btn-outline" onclick={openAddInternModal}>Thêm thực tập sinh</button>
                         </div>
                     </div>
                 </div>
@@ -352,7 +390,7 @@
                 </label>
             </li>
             <li class="mt-auto">
-                <a class="flex items-center gap-3 p-3 rounded-lg hover:bg-red-100 text-red-600 hover:text-red-700" onclick="{Logout}">
+                <button type="button" class="flex items-center gap-3 p-3 rounded-lg hover:bg-red-100 text-red-600 hover:text-red-700" onclick={Logout}>
                     <svg xmlns="http://www.w3.org/2000/svg" 
                     fill="none" 
                     viewBox="0 0 24 24" 
@@ -366,7 +404,7 @@
                </svg>
                
                     Đăng xuất
-                </a>
+                </button>
             </li>
         </ul>
     </div>
@@ -465,6 +503,40 @@
         </div>
         <div class="modal-action">
             <button class="btn btn-primary">Tạo tài khoản</button>
+            <form method="dialog">
+                <button class="btn">Hủy</button>
+            </form>
+        </div>
+    </div>
+</dialog>
+
+<dialog bind:this={addInternModal} class="modal">
+    <div class="modal-box w-11/12 max-w-xl">
+        <h3 class="font-bold text-lg">Thêm thực tập sinh</h3>
+        <div class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="form-control md:col-span-2">
+                <label class="label" for="ai-name"><span class="label-text">Họ và tên</span></label>
+                <input id="ai-name" bind:value={newInternName} type="text" class="input input-bordered" placeholder="VD: Nguyễn Văn F" />
+            </div>
+            <div class="form-control">
+                <label class="label" for="ai-code"><span class="label-text">MSSV</span></label>
+                <input id="ai-code" bind:value={newInternCode} type="text" class="input input-bordered" placeholder="VD: 221999" />
+            </div>
+            <div class="form-control">
+                <label class="label" for="ai-year"><span class="label-text">Năm</span></label>
+                <input id="ai-year" bind:value={newInternYear} type="number" min="1" max="6" class="input input-bordered" placeholder="VD: 4" />
+            </div>
+            <div class="form-control">
+                <label class="label" for="ai-faculty"><span class="label-text">Khoa</span></label>
+                <input id="ai-faculty" bind:value={newInternFaculty} type="text" class="input input-bordered" placeholder="VD: CNTT" />
+            </div>
+            <div class="form-control">
+                <label class="label" for="ai-batch"><span class="label-text">Đợt</span></label>
+                <input id="ai-batch" bind:value={newInternBatch} type="text" class="input input-bordered" placeholder="VD: 2025-09" />
+            </div>
+        </div>
+        <div class="modal-action">
+            <button class="btn btn-primary" onclick={createIntern} disabled={!newInternName || !newInternCode}>Tạo</button>
             <form method="dialog">
                 <button class="btn">Hủy</button>
             </form>
