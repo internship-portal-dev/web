@@ -1,137 +1,10 @@
 <script lang="ts">
-    import "../../app.css";
-    import {APILogout} from '$lib'; 
-
-    const Logout = async () =>{
+    import { APILogout } from "$lib";
+    let {data} = $props();
+    const Logout = async () => {
         await APILogout();
-    }
-
-    type Student = {
-        id: string;
-        name: string;
-        studentCode: string;
-        avatarUrl: string;
-        faculty: string; 
-        batch: string; 
-        year: number;
-        status: "active" | "paused";
-        hoursThisMonth: number;
-        hoursTotal: number;
     };
-
-    let students: Student[] = [
-        {
-            id: "s1",
-            name: "Nguyễn Văn A",
-            studentCode: "221234",
-            avatarUrl: "https://i.pravatar.cc/160?img=12",
-            faculty: "Công nghệ thông tin",
-            batch: "2025-06",
-            year: 4,
-            status: "active",
-            hoursThisMonth: 72,
-            hoursTotal: 320
-        },
-        {
-            id: "s2",
-            name: "Trần Thị B",
-            studentCode: "221567",
-            avatarUrl: "https://i.pravatar.cc/160?img=32",
-            faculty: "Hệ thống thông tin",
-            batch: "2025-07",
-            year: 3,
-            status: "active",
-            hoursThisMonth: 64,
-            hoursTotal: 280
-        },
-        {
-            id: "s3",
-            name: "Lê Văn C",
-            studentCode: "221890",
-            avatarUrl: "https://i.pravatar.cc/160?img=8",
-            faculty: "Kỹ thuật phần mềm",
-            batch: "2025-06",
-            year: 4,
-            status: "paused",
-            hoursThisMonth: 10,
-            hoursTotal: 190
-        }
-    ];
-
-    // Filters state
-    let searchTerm: string = "";
-    let selectedBatch: string = "Tất cả";
-    let selectedStatus: string = "Tất cả";
-    let selectedFaculty: string = "Tất cả";
-
-    $: batchOptions = ["Tất cả", ...Array.from(new Set(students.map((s) => s.batch)))];
-    $: facultyOptions = ["Tất cả", ...Array.from(new Set(students.map((s) => s.faculty)))];
-    const statusOptions = ["Tất cả", "Đang thực tập", "Đã ngừng"];
-
-    $: filteredStudents = students.filter((s) => {
-        const matchSearch = `${s.name} ${s.studentCode}`.toLowerCase().includes(searchTerm.toLowerCase());
-        const matchBatch = selectedBatch === "Tất cả" || s.batch === selectedBatch;
-        const matchFaculty = selectedFaculty === "Tất cả" || s.faculty === selectedFaculty;
-        const matchStatus =
-            selectedStatus === "Tất cả" ||
-            (selectedStatus === "Đang thực tập" && s.status === "active") ||
-            (selectedStatus === "Đã ngừng" && s.status === "paused");
-        return matchSearch && matchBatch && matchFaculty && matchStatus;
-    });
-
-    let selectedStudent: Student | null = null;
-    let studentModal: HTMLDialogElement;
-    let timekeepingModal: HTMLDialogElement;
-    let addHeadModal: HTMLDialogElement;
-    let addInternModal: HTMLDialogElement;
-
-    let newInternName: string = "";
-    let newInternCode: string = "";
-    let newInternFaculty: string = "";
-    let newInternBatch: string = "";
-    let newInternYear: number | null = null;
-
-    function openStudentModal(student: Student) {
-        selectedStudent = student;
-        studentModal?.showModal();
-    }
-    function openTimekeepingModal(student: Student) {
-        selectedStudent = student;
-        timekeepingModal?.showModal();
-    }
-    function openAddHeadModal() {
-        addHeadModal?.showModal();
-    }
-    function openAddInternModal() {
-        newInternName = "";
-        newInternCode = "";
-        newInternFaculty = "";
-        newInternBatch = "";
-        newInternYear = null;
-        addInternModal?.showModal();
-    }
-
-    function createIntern() {
-        if (!newInternName || !newInternCode) {
-            return;
-        }
-        const newStudent: Student = {
-            id: `s${Date.now()}`,
-            name: newInternName,
-            studentCode: newInternCode,
-            avatarUrl: "https://i.pravatar.cc/160?img=14",
-            faculty: newInternFaculty || "",
-            batch: newInternBatch || "",
-            year: newInternYear ?? 1,
-            status: "active",
-            hoursThisMonth: 0,
-            hoursTotal: 0
-        };
-        students = [newStudent, ...students];
-        // cập nhật options filter
-        // reactive statements sẽ tự cập nhật từ students
-        addInternModal?.close();
-    }
+    
 </script>
 
 <div class="drawer lg:drawer-open">
@@ -148,9 +21,24 @@
             <div class="peer-checked:flex hidden flex-col p-4 gap-6">
                 <div class="flex items-center justify-between lg:hidden">
                     <h2 class="text-base font-semibold">Tổng quan</h2>
-                    <label for="my-drawer" class="btn btn-ghost btn-sm" aria-label="Mở tab">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+                    <label
+                        for="my-drawer"
+                        class="btn btn-ghost btn-sm"
+                        aria-label="Mở tab"
+                    >
+                        <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke-width="1.5"
+                            stroke="currentColor"
+                            class="w-5 h-5"
+                        >
+                            <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"
+                            />
                         </svg>
                     </label>
                 </div>
@@ -158,17 +46,17 @@
                     <div class="stats shadow w-full">
                         <div class="stat">
                             <div class="stat-title">Tổng số thực tập sinh</div>
-                            <div class="stat-value">{students.length}</div>
+                            <div class="stat-value">—</div>
                             <div class="stat-desc">Trong đơn vị</div>
                         </div>
                         <div class="stat">
                             <div class="stat-title">Đang thực tập</div>
-                            <div class="stat-value text-success">{students.filter(s => s.status === 'active').length}</div>
+                            <div class="stat-value text-success">—</div>
                             <div class="stat-desc">Theo dõi theo tháng</div>
                         </div>
                         <div class="stat">
                             <div class="stat-title">Tạm ngừng</div>
-                            <div class="stat-value text-warning">{students.filter(s => s.status === 'paused').length}</div>
+                            <div class="stat-value text-warning">—</div>
                             <div class="stat-desc">Cần kiểm tra lý do</div>
                         </div>
                     </div>
@@ -179,30 +67,41 @@
                         <div class="flex flex-col gap-3">
                             <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
                                 <div class="form-control">
-                                    <label class="input input-bordered flex items-center gap-2 w-full">
-                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5 opacity-70"><path fill-rule="evenodd" d="M10.5 3.75a6.75 6.75 0 1 0 4.21 12.036l4.252 4.253a.75.75 0 1 0 1.06-1.06l-4.253-4.252A6.75 6.75 0 0 0 10.5 3.75Zm-5.25 6.75a5.25 5.25 0 1 1 10.5 0 5.25 5.25 0 0 1-10.5 0Z" clip-rule="evenodd"/></svg>
-                                        <input bind:value={searchTerm} aria-label="Tìm kiếm thực tập sinh" type="text" class="grow" placeholder="Tìm theo tên / MSSV" />
+                                    <label
+                                        class="input input-bordered flex items-center gap-2 w-full"
+                                    >
+                                        <svg
+                                            xmlns="http://www.w3.org/2000/svg"
+                                            viewBox="0 0 24 24"
+                                            fill="currentColor"
+                                            class="w-5 h-5 opacity-70"
+                                            ><path
+                                                fill-rule="evenodd"
+                                                d="M10.5 3.75a6.75 6.75 0 1 0 4.21 12.036l4.252 4.253a.75.75 0 1 0 1.06-1.06l-4.253-4.252A6.75 6.75 0 0 0 10.5 3.75Zm-5.25 6.75a5.25 5.25 0 1 1 10.5 0 5.25 5.25 0 0 1-10.5 0Z"
+                                                clip-rule="evenodd"
+                                            /></svg
+                                        >
+                                        <input
+                                            aria-label="Tìm kiếm thực tập sinh"
+                                            type="text"
+                                            class="grow"
+                                            placeholder="Tìm theo tên / MSSV"
+                                        />
                                     </label>
                                 </div>
                                 <div class="form-control">
-                                    <select class="select select-bordered" bind:value={selectedBatch}>
-                                        {#each batchOptions as opt}
-                                            <option value={opt}>{opt === 'Tất cả' ? 'Đợt: Tất cả' : `Đợt: ${opt}`}</option>
-                                        {/each}
+                                    <select class="select select-bordered">
+                                        <option>Đợt: Tất cả</option>
                                     </select>
                                 </div>
                                 <div class="form-control">
-                                    <select class="select select-bordered" bind:value={selectedStatus}>
-                                        {#each statusOptions as opt}
-                                            <option value={opt}>{opt}</option>
-                                        {/each}
+                                    <select class="select select-bordered">
+                                        <option>Tất cả</option>
                                     </select>
                                 </div>
                                 <div class="form-control">
-                                    <select class="select select-bordered" bind:value={selectedFaculty}>
-                                        {#each facultyOptions as opt}
-                                            <option value={opt}>{opt === 'Tất cả' ? 'Khoa: Tất cả' : `Khoa: ${opt}`}</option>
-                                        {/each}
+                                    <select class="select select-bordered">
+                                        <option>Khoa: Tất cả</option>
                                     </select>
                                 </div>
                             </div>
@@ -220,39 +119,56 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    {#each filteredStudents as s}
-                                        <tr>
-                                            <td>
-                                                <div class="flex items-center gap-3">
-                                                    <div class="avatar">
-                                                        <div class="mask mask-squircle w-12 h-12">
-                                                            <img src={s.avatarUrl} alt={s.name} />
-                                                        </div>
-                                                    </div>
-                                                    <div>
-                                                        <div class="font-medium">{s.name}</div>
-                                                        <div class="text-sm opacity-70">Tổng: {s.hoursTotal}h</div>
+                                    <tr>
+                                        <td>
+                                            <div
+                                                class="flex items-center gap-3"
+                                            >
+                                                <div class="avatar">
+                                                    <div
+                                                        class="mask mask-squircle w-12 h-12"
+                                                    >
+                                                        <img
+                                                            src="https://i.pravatar.cc/160?img=1"
+                                                            alt="Intern"
+                                                        />
                                                     </div>
                                                 </div>
-                                            </td>
-                                            <td>{s.studentCode}</td>
-                                            <td>{s.faculty}</td>
-                                            <td>{s.hoursThisMonth}h</td>
-                                            <td>
-                                                {#if s.status === 'active'}
-                                                    <div class="badge badge-success whitespace-nowrap">Đang thực tập</div>
-                                                {:else}
-                                                    <div class="badge badge-warning whitespace-nowrap">Đã ngừng</div>
-                                                {/if}
-                                            </td>
-                                            <td>
-                                                <div class="flex justify-end gap-2">
-                                                    <button class="btn btn-outline btn-xs" onclick={() => openStudentModal(s)}>Xem</button>
-                                                    <button class="btn btn-primary btn-xs" onclick={() => openTimekeepingModal(s)}>Chấm công</button>
+                                                <div>
+                                                    <div class="font-medium">
+                                                        Tên sinh viên
+                                                    </div>
+                                                    <div
+                                                        class="text-sm opacity-70"
+                                                    >
+                                                        Tổng: —
+                                                    </div>
                                                 </div>
-                                            </td>
-                                        </tr>
-                                    {/each}
+                                            </div>
+                                        </td>
+                                        <td>—</td>
+                                        <td>—</td>
+                                        <td>—</td>
+                                        <td>
+                                            <div
+                                                class="badge badge-success whitespace-nowrap"
+                                            >
+                                                Đang thực tập
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div class="flex justify-end gap-2">
+                                                <button
+                                                    class="btn btn-outline btn-xs"
+                                                    >Xem</button
+                                                >
+                                                <button
+                                                    class="btn btn-primary btn-xs"
+                                                    >Chấm công</button
+                                                >
+                                            </div>
+                                        </td>
+                                    </tr>
                                 </tbody>
                             </table>
                         </div>
@@ -260,9 +176,7 @@
                 </div>
             </div>
 
-            <div
-                class="peer-checked:hidden hidden"
-            ></div>
+            <div class="peer-checked:hidden hidden"></div>
         </div>
         <div class="">
             <input
@@ -274,9 +188,24 @@
             <div class="peer-checked:flex hidden flex-col p-4 gap-4">
                 <div class="flex items-center justify-between lg:hidden">
                     <h2 class="text-base font-semibold">Tác vụ</h2>
-                    <label for="my-drawer" class="btn btn-ghost btn-sm" aria-label="Mở tab">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+                    <label
+                        for="my-drawer"
+                        class="btn btn-ghost btn-sm"
+                        aria-label="Mở tab"
+                    >
+                        <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke-width="1.5"
+                            stroke="currentColor"
+                            class="w-5 h-5"
+                        >
+                            <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"
+                            />
                         </svg>
                     </label>
                 </div>
@@ -284,23 +213,42 @@
                     <div class="card-body">
                         <h2 class="card-title">Công việc nhanh</h2>
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <button class="btn btn-outline">Xuất báo cáo tháng</button>
-                            <button class="btn btn-outline">Xuất danh sách thực tập sinh</button>
+                            <button class="btn btn-outline"
+                                >Xuất báo cáo tháng</button
+                            >
+                            <button class="btn btn-outline"
+                                >Xuất danh sách thực tập sinh</button
+                            >
                             <button class="btn btn-outline">Giao việc</button>
-                            <button class="btn btn-outline" onclick={openAddHeadModal}>Thêm tài khoản trưởng đơn vị</button>
-                            <button class="btn btn-outline" onclick={openAddInternModal}>Thêm thực tập sinh</button>
+                            <button class="btn btn-outline"
+                                >Thêm tài khoản trưởng đơn vị</button
+                            >
+                            <button class="btn btn-outline"
+                                >Thêm thực tập sinh</button
+                            >
                         </div>
                     </div>
                 </div>
                 <div class="card bg-base-100 shadow">
                     <div class="card-body">
                         <h2 class="card-title">Chấm công theo ngày</h2>
-                        <div class="flex flex-col md:flex-row md:items-end gap-4">
+                        <div
+                            class="flex flex-col md:flex-row md:items-end gap-4"
+                        >
                             <div class="form-control">
-                                <label class="label" for="daily-date"><span class="label-text">Chọn ngày</span></label>
-                                <input id="daily-date" type="date" class="input input-bordered" />
+                                <label class="label" for="daily-date"
+                                    ><span class="label-text">Chọn ngày</span
+                                    ></label
+                                >
+                                <input
+                                    id="daily-date"
+                                    type="date"
+                                    class="input input-bordered"
+                                />
                             </div>
-                            <button class="btn btn-primary">Xuất danh sách</button>
+                            <button class="btn btn-primary"
+                                >Xuất danh sách</button
+                            >
                         </div>
                         <div class="mt-4 overflow-x-auto">
                             <table class="table">
@@ -312,29 +260,32 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    {#each students as s}
-                                        <tr>
-                                            <td>{s.name}</td>
-                                            <td>{s.studentCode}</td>
-                                            <td>
-                                                <select class="select select-bordered select-sm w-32" aria-label="Giờ cho {s.name}">
-                                                    <option>1h</option>
-                                                    <option>2h</option>
-                                                    <option>3h</option>
-                                                    <option>4h</option>
-                                                    <option>5h</option>
-                                                    <option>6h</option>
-                                                    <option>7h</option>
-                                                    <option selected>8h</option>
-                                                </select>
-                                            </td>
-                                        </tr>
-                                    {/each}
+                                    <tr>
+                                        <td>Tên sinh viên</td>
+                                        <td>MSSV</td>
+                                        <td>
+                                            <select
+                                                class="select select-bordered select-sm w-32"
+                                                aria-label="Giờ"
+                                            >
+                                                <option>1h</option>
+                                                <option>2h</option>
+                                                <option>3h</option>
+                                                <option>4h</option>
+                                                <option>5h</option>
+                                                <option>6h</option>
+                                                <option>7h</option>
+                                                <option selected>8h</option>
+                                            </select>
+                                        </td>
+                                    </tr>
                                 </tbody>
                             </table>
                         </div>
                         <div class="card-actions justify-end">
-                            <button class="btn btn-primary">Lưu chấm công</button>
+                            <button class="btn btn-primary"
+                                >Lưu chấm công</button
+                            >
                         </div>
                     </div>
                 </div>
@@ -343,8 +294,11 @@
     </div>
 
     <div class="drawer-side">
-        <label for="my-drawer" aria-label="close sidebar" class="drawer-overlay"></label>
-        <ul class="menu bg-base-200 text-base-content min-h-full w-80 p-4 h-full flex flex-col">
+        <label for="my-drawer" aria-label="close sidebar" class="drawer-overlay"
+        ></label>
+        <ul
+            class="menu bg-base-200 text-base-content min-h-full w-80 p-4 h-full flex flex-col"
+        >
             <li>
                 <label
                     for="tab-dashboard"
@@ -390,19 +344,26 @@
                 </label>
             </li>
             <li class="mt-auto">
-                <button type="button" class="flex items-center gap-3 p-3 rounded-lg hover:bg-red-100 text-red-600 hover:text-red-700" onclick={Logout}>
-                    <svg xmlns="http://www.w3.org/2000/svg" 
-                    fill="none" 
-                    viewBox="0 0 24 24" 
-                    stroke="currentColor" 
-                    class="w-6 h-6">
-                 <path stroke-linecap="round" 
-                       stroke-linejoin="round" 
-                       stroke-width="2" 
-                       d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a2 2 0 01-2 2H5a2 2 0 
-                          01-2-2V7a2 2 0 012-2h6a2 2 0 012 2v1" />
-               </svg>
-               
+                <button
+                    type="button"
+                    class="flex items-center gap-3 p-3 rounded-lg hover:bg-red-100 text-red-600 hover:text-red-700"
+                    onclick={Logout}
+                >
+                    <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                        class="w-6 h-6"
+                    >
+                        <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            stroke-width="2"
+                            d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h6a2 2 0 012 2v1"
+                        />
+                    </svg>
+
                     Đăng xuất
                 </button>
             </li>
@@ -410,36 +371,34 @@
     </div>
 </div>
 
-<dialog bind:this={studentModal} class="modal">
+<dialog class="modal">
     <div class="modal-box w-11/12 max-w-2xl">
         <h3 class="font-bold text-lg">Thông tin thực tập sinh</h3>
-        {#if selectedStudent}
-            <div class="mt-4 flex items-start gap-4">
-                <div class="avatar">
-                    <div class="w-20 rounded-full">
-                        <img src={selectedStudent.avatarUrl} alt={selectedStudent.name} />
-                    </div>
-                </div>
-                <div class="space-y-1">
-                    <div class="font-semibold">{selectedStudent.name}</div>
-                    <div class="text-sm opacity-70">MSSV: {selectedStudent.studentCode}</div>
-                    <div class="text-sm opacity-70">Khoa: {selectedStudent.faculty} • Năm {selectedStudent.year}</div>
-                    <div class="text-sm opacity-70">Đợt: {selectedStudent.batch}</div>
-                    <div class="text-sm">
-                        Trạng thái:
-                        {#if selectedStudent.status === 'active'}
-                            <span class="badge badge-success">Đang thực tập</span>
-                        {:else}
-                            <span class="badge badge-warning">Đã ngừng</span>
-                        {/if}
-                    </div>
-                    <div class="text-sm">Tháng này: <b>{selectedStudent.hoursThisMonth}h</b> • Tổng: <b>{selectedStudent.hoursTotal}h</b></div>
-                    <div>
-                        <button class="btn btn-outline btn-sm">Đánh dấu hoàn thành sớm</button>
-                    </div>
+        <div class="mt-4 flex items-start gap-4">
+            <div class="avatar">
+                <div class="w-20 rounded-full">
+                    <img src="https://i.pravatar.cc/160?img=14" alt="Intern" />
                 </div>
             </div>
-        {/if}
+            <div class="space-y-1">
+                <div class="font-semibold">Tên sinh viên:</div>
+                <div class="text-sm opacity-70">MSSV: —</div>
+                <div class="text-sm opacity-70">Khoa:</div>
+                <div class="text-sm opacity-70">Đợt: —</div>
+                <div class="text-sm">
+                    Trạng thái: <span class="badge badge-success"
+                        >Đang thực tập</span
+                    >
+                </div>
+                <div class="text-sm">Tháng này:</div>
+                <div class="text-sm">Tổng:</div>
+                <div>
+                    <button class="btn btn-outline btn-sm"
+                        >Đánh dấu hoàn thành sớm</button
+                    >
+                </div>
+            </div>
+        </div>
         <div class="modal-action">
             <form method="dialog">
                 <button class="btn">Đóng</button>
@@ -448,25 +407,37 @@
     </div>
 </dialog>
 
-<dialog bind:this={timekeepingModal} class="modal">
+<dialog class="modal">
     <div class="modal-box w-11/12 max-w-xl">
-        <h3 class="font-bold text-lg">Chấm công {selectedStudent ? selectedStudent.name : ''}</h3>
+        <h3 class="font-bold text-lg">Chấm công</h3>
         <div class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
             <div class="form-control">
-                <label class="label" for="tk-date"><span class="label-text">Ngày</span></label>
+                <label class="label" for="tk-date"
+                    ><span class="label-text">Ngày</span></label
+                >
                 <input id="tk-date" type="date" class="input input-bordered" />
             </div>
             <div class="form-control">
-                <label class="label" for="tk-start"><span class="label-text">Giờ vào</span></label>
+                <label class="label" for="tk-start"
+                    ><span class="label-text">Giờ vào</span></label
+                >
                 <input id="tk-start" type="time" class="input input-bordered" />
             </div>
             <div class="form-control">
-                <label class="label" for="tk-end"><span class="label-text">Giờ ra</span></label>
+                <label class="label" for="tk-end"
+                    ><span class="label-text">Giờ ra</span></label
+                >
                 <input id="tk-end" type="time" class="input input-bordered" />
             </div>
             <div class="form-control md:col-span-2">
-                <label class="label" for="tk-note"><span class="label-text">Ghi chú</span></label>
-                <textarea id="tk-note" class="textarea textarea-bordered" placeholder="Nội dung công việc..."></textarea>
+                <label class="label" for="tk-note"
+                    ><span class="label-text">Ghi chú</span></label
+                >
+                <textarea
+                    id="tk-note"
+                    class="textarea textarea-bordered"
+                    placeholder="Nội dung công việc..."
+                ></textarea>
             </div>
         </div>
         <div class="modal-action">
@@ -478,24 +449,47 @@
     </div>
 </dialog>
 
-<dialog bind:this={addHeadModal} class="modal">
+<dialog class="modal">
     <div class="modal-box w-11/12 max-w-xl">
         <h3 class="font-bold text-lg">Thêm tài khoản quyền trưởng đơn vị</h3>
         <div class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
             <div class="form-control">
-                <label class="label" for="ah-name"><span class="label-text">Họ và tên</span></label>
-                <input id="ah-name" type="text" class="input input-bordered" placeholder="VD: Nguyễn Văn D" />
+                <label class="label" for="ah-name"
+                    ><span class="label-text">Họ và tên</span></label
+                >
+                <input
+                    id="ah-name"
+                    type="text"
+                    class="input input-bordered"
+                    placeholder="VD: Nguyễn Văn D"
+                />
             </div>
             <div class="form-control">
-                <label class="label" for="ah-email"><span class="label-text">Email</span></label>
-                <input id="ah-email" type="email" class="input input-bordered" placeholder="vd@lhu.edu.vn" />
+                <label class="label" for="ah-email"
+                    ><span class="label-text">Email</span></label
+                >
+                <input
+                    id="ah-email"
+                    type="email"
+                    class="input input-bordered"
+                    placeholder="vd@lhu.edu.vn"
+                />
             </div>
             <div class="form-control">
-                <label class="label" for="ah-unit"><span class="label-text">Đơn vị</span></label>
-                <input id="ah-unit" type="text" class="input input-bordered" placeholder="VD: Phòng thí nghiệm AI" />
+                <label class="label" for="ah-unit"
+                    ><span class="label-text">Đơn vị</span></label
+                >
+                <input
+                    id="ah-unit"
+                    type="text"
+                    class="input input-bordered"
+                    placeholder="VD: Phòng thí nghiệm AI"
+                />
             </div>
             <div class="form-control">
-                <label class="label" for="ah-role"><span class="label-text">Vai trò</span></label>
+                <label class="label" for="ah-role"
+                    ><span class="label-text">Vai trò</span></label
+                >
                 <select id="ah-role" class="select select-bordered">
                     <option selected>Trưởng đơn vị</option>
                 </select>
@@ -510,33 +504,67 @@
     </div>
 </dialog>
 
-<dialog bind:this={addInternModal} class="modal">
+<dialog class="modal">
     <div class="modal-box w-11/12 max-w-xl">
         <h3 class="font-bold text-lg">Thêm thực tập sinh</h3>
         <div class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
             <div class="form-control md:col-span-2">
-                <label class="label" for="ai-name"><span class="label-text">Họ và tên</span></label>
-                <input id="ai-name" bind:value={newInternName} type="text" class="input input-bordered" placeholder="VD: Nguyễn Văn F" />
+                <label class="label" for="ai-name"
+                    ><span class="label-text">Họ và tên</span></label
+                >
+                <input
+                    id="ai-name"
+                    type="text"
+                    class="input input-bordered"
+                    placeholder="VD: Nguyễn Văn F"
+                />
             </div>
             <div class="form-control">
-                <label class="label" for="ai-code"><span class="label-text">MSSV</span></label>
-                <input id="ai-code" bind:value={newInternCode} type="text" class="input input-bordered" placeholder="VD: 221999" />
+                <label class="label" for="ai-code"
+                    ><span class="label-text">MSSV</span></label
+                >
+                <input
+                    id="ai-code"
+                    type="text"
+                    class="input input-bordered"
+                    placeholder="VD: 221999"
+                />
             </div>
             <div class="form-control">
-                <label class="label" for="ai-year"><span class="label-text">Năm</span></label>
-                <input id="ai-year" bind:value={newInternYear} type="number" min="1" max="6" class="input input-bordered" placeholder="VD: 4" />
+                <label class="label" for="ai-year"
+                    ><span class="label-text">Năm</span></label
+                >
+                <input
+                    id="ai-year"
+                    type="number"
+                    min="1"
+                    max="6"
+                    class="input input-bordered"
+                    placeholder="VD: 4"
+                />
             </div>
             <div class="form-control">
-                <label class="label" for="ai-faculty"><span class="label-text">Khoa</span></label>
-                <input id="ai-faculty" bind:value={newInternFaculty} type="text" class="input input-bordered" placeholder="VD: CNTT" />
+                <label class="label" for="ai-faculty"
+                    ><span class="label-text">Khoa</span></label
+                >
+                <select id="ai-faculty" class="select select-bordered">
+                    <option selected>Chọn khoa</option>
+                </select>
             </div>
             <div class="form-control">
-                <label class="label" for="ai-batch"><span class="label-text">Đợt</span></label>
-                <input id="ai-batch" bind:value={newInternBatch} type="text" class="input input-bordered" placeholder="VD: 2025-09" />
+                <label class="label" for="ai-batch"
+                    ><span class="label-text">Đợt</span></label
+                >
+                <input
+                    id="ai-batch"
+                    type="text"
+                    class="input input-bordered"
+                    placeholder="VD: 2025-09"
+                />
             </div>
         </div>
         <div class="modal-action">
-            <button class="btn btn-primary" onclick={createIntern} disabled={!newInternName || !newInternCode}>Tạo</button>
+            <button class="btn btn-primary">Tạo</button>
             <form method="dialog">
                 <button class="btn">Hủy</button>
             </form>

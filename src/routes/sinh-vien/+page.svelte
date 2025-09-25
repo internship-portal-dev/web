@@ -1,6 +1,6 @@
 <script lang="ts">
     import {APILogout} from '$lib'; 
-
+    let {data} = $props();
     const Logout = async () =>{
         await APILogout();
     }
@@ -20,18 +20,18 @@
         <div class="stats stats-vertical lg:stats-horizontal shadow w-full">
             <div class="stat">
                 <div class="stat-title">Tổng giờ đã thực tập</div>
-                <div class="stat-value">400h</div>
-                <div class="stat-desc">Mục tiêu 700h • còn 300h</div>
+                <div class="stat-value">{data.hoursTotals}</div>
+                <div class="stat-desc">còn {700-data.hoursTotals} giờ</div>
             </div>
             <div class="stat">
                 <div class="stat-title">Tháng này</div>
-                <div class="stat-value">100h</div>
-                <div class="stat-desc">↗︎ +22% so với tháng trước</div>
+                <div class="stat-value">{data.hoursTotals}</div>
+                <div class="stat-desc">Giờ</div>
             </div>
             <div class="stat">
                 <div class="stat-title">Số ngày đã đi</div>
-                <div class="stat-value">48</div>
-                <div class="stat-desc">Trong 3 tháng gần nhất</div>
+                <div class="stat-value">{data.daysTotals}</div>
+                <div class="stat-desc">Trong 6 tháng gần nhất</div>
             </div>
         </div>
         <div class="card bg-base-100 shadow w-full">
@@ -39,18 +39,15 @@
                 <div class="flex items-center justify-between">
                     <h2 class="card-title">Trạng thái thực tập</h2>
                     <div class="badge badge-success badge-lg">
-                        Đang thực tập
+                        {data.status}
                     </div>
-                </div>
-                <p class="text-sm text-base-content/70">
-                    Bắt đầu: 01/06/2025 • Dự kiến kết thúc: 30/09/2025
-                </p>
+                </div>              
                 <progress
                     class="progress progress-primary w-full"
                     value="57"
                     max="100"
                 ></progress>
-                <div class="text-xs text-base-content/60">Hoàn thành 57%</div>
+                <div class="text-xs text-base-content/60">Hoàn thành: {(data.hoursTotals/700*100).toFixed(1)}%</div>
             </div>
         </div>
     </div>
@@ -63,18 +60,17 @@
                     <div class="avatar">
                         <div class="w-16 rounded-full">
                             <img
-                                src="https://i.pravatar.cc/160?img=15"
-                                alt="GVHD"
+                                src="{data.advisor?.avatar}"
+                                alt="Giảng viên hướng dẫn"
                             />
                         </div>
                     </div>
                     <div>
-                        <div class="font-semibold">XXXXXXXXXXX</div>
+                        <div class="font-semibold">{data.advisor?.fullName}</div>
                         <div class="text-sm text-base-content/70">
-                            Khoa CNTT
+                            {data.advisor.faculty}
                         </div>
-                        <div class="text-sm text-base-content/70">XXXXX</div>
-                        <div class="text-sm text-base-content/70">XXXX</div>
+                        <div class="text-sm text-base-content/70">{data.advisor.phoneNumber}</div>
                     </div>
                 </div>
             </div>
@@ -86,14 +82,14 @@
                 <div class="flex items-start gap-4">
                     <div class="w-full">
                         <div class="font-semibold">
-                            KHOA CNTT - Câu lạc bộ lập trình (B301)
+                            Khoa: {data.faculty} - {data.department}
                         </div>
-                        <div class="text-sm text-base-content/70">Đợt thực tập</div>
+                        <div class="text-sm text-base-content/70">Đợt thực tập: {data.batch}</div>
                         <div class="text-sm text-base-content/70">
-                            Dự án: XXXXXXX
+                            Dự án: {data.project}
                         </div>
                         <div class="text-sm text-base-content/70">
-                            Số thành viên: xx
+                            Số thành viên: {data.sizeTeam}
                         </div>
                     </div>
                 </div>
@@ -116,7 +112,7 @@
                         <select
                             class="select select-bordered select-sm join-item"
                         >
-                            <option>Tất cả</option>
+                            <option >Tất cả</option>
                             <option>06</option>
                             <option>07</option>
                             <option>08</option>
@@ -131,7 +127,6 @@
                                 <th>Tháng</th>
                                 <th>Giờ</th>
                                 <th>Tiến độ</th>
-                                <th>Ghi chú</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -145,7 +140,6 @@
                                         max="100"
                                     ></progress>
                                 </td>
-                                <td>Khởi động dự án</td>
                             </tr>
                             <tr>
                                 <td>07/2025</td>
@@ -157,7 +151,6 @@
                                         max="100"
                                     ></progress>
                                 </td>
-                                <td>Phát triển tính năng A</td>
                             </tr>
                             <tr>
                                 <td>08/2025</td>
@@ -169,7 +162,6 @@
                                         max="100"
                                     ></progress>
                                 </td>
-                                <td>Hỗ trợ kiểm thử</td>
                             </tr>
                             <tr>
                                 <td>09/2025</td>
@@ -181,7 +173,6 @@
                                         max="100"
                                     ></progress>
                                 </td>
-                                <td>Hoàn tất báo cáo</td>
                             </tr>
                         </tbody>
                     </table>
@@ -233,14 +224,6 @@
             <h2 class="card-title">Lịch sử báo cáo/ seminar</h2>
             <div class="grid grid-cols-1 gap-4 w-full">
                 <div class="form-control w-full">
-                    <div class="join w-full">
-                        <input
-                            aria-label="Nhắc việc"
-                            class="input input-bordered join-item w-full"
-                            placeholder="VD: Gửi báo cáo tuần 10"
-                        />
-                        <button class="btn btn-primary join-item">Thêm</button>
-                    </div>
                     <div class="mt-3 w-full">
                         <div class="join join-vertical w-full">
                             <div

@@ -3,7 +3,7 @@ import { baseCallAPI } from "$lib";
 import type { BaseResponse } from "$lib";
 import { redirect } from "@sveltejs/kit";
 
-interface GetTokenData { AT: string }
+interface GetTokenData { at: string }
 type GetTokenResponse = BaseResponse<GetTokenData>
 
 export const load: LayoutServerLoad = async ({ cookies }) => {
@@ -14,9 +14,9 @@ export const load: LayoutServerLoad = async ({ cookies }) => {
     else {
         try {
             const response = await baseCallAPI.post<GetTokenResponse>(
-                "GetToken/GetToken", {},
+                "/GetToken/GetToken", {},
                 { headers: { Cookie: `mjdwuw=${rfCookie}` } });
-            if (response.data.success) {
+            if (response.data.success && response.data.data) {
                 const cookieHeader = response.headers['set-cookie'];
                 if (cookieHeader) {
                     const cookieArray = Array.isArray(cookieHeader) ? cookieHeader : [cookieHeader];
@@ -35,7 +35,8 @@ export const load: LayoutServerLoad = async ({ cookies }) => {
                 };
                 const payloadJson = Buffer.from(response.data.data.at.split('.')[1], 'base64').toString('utf-8')
                 const payload = JSON.parse(payloadJson)
-                const role = payload?.role              
+                const role = payload?.role        
+                console.log(response.data)      
                 return { login: true, at: response.data.data.at, role: role };
             } else { 
                 return { login: false };
