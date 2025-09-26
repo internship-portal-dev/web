@@ -1,10 +1,21 @@
 <script lang="ts">
     import { APILogout } from "$lib";
-    let {data} = $props();
+    let { data } = $props();
+
+    const countStatus = (status: string) => {
+        return data.students.filter((i) => i.status === status).length;
+    };
+
+    let studentStatus = {
+        working: countStatus("đang thực tập"),
+        paused: countStatus("tạm ngưng"),
+    };
+
+    let batches = Array.from(new Set(data.students.map(s=>s.batch)))
+
     const Logout = async () => {
         await APILogout();
     };
-    
 </script>
 
 <div class="drawer lg:drawer-open">
@@ -46,18 +57,15 @@
                     <div class="stats shadow w-full">
                         <div class="stat">
                             <div class="stat-title">Tổng số thực tập sinh</div>
-                            <div class="stat-value">—</div>
-                            <div class="stat-desc">Trong đơn vị</div>
+                            <div class="stat-value">{data.students.length}</div>
                         </div>
                         <div class="stat">
                             <div class="stat-title">Đang thực tập</div>
-                            <div class="stat-value text-success">—</div>
-                            <div class="stat-desc">Theo dõi theo tháng</div>
+                            <div class="stat-value text-success">{studentStatus.working}</div>
                         </div>
                         <div class="stat">
                             <div class="stat-title">Tạm ngừng</div>
-                            <div class="stat-value text-warning">—</div>
-                            <div class="stat-desc">Cần kiểm tra lý do</div>
+                            <div class="stat-value text-warning">{studentStatus.paused}</div>
                         </div>
                     </div>
                 </div>
@@ -92,16 +100,16 @@
                                 <div class="form-control">
                                     <select class="select select-bordered">
                                         <option>Đợt: Tất cả</option>
+                                        {#each batches as i }
+                                            <option>{i}</option>
+                                        {/each}
                                     </select>
                                 </div>
                                 <div class="form-control">
                                     <select class="select select-bordered">
-                                        <option>Tất cả</option>
-                                    </select>
-                                </div>
-                                <div class="form-control">
-                                    <select class="select select-bordered">
-                                        <option>Khoa: Tất cả</option>
+                                        <option>Trạng thái: Tất cả</option>
+                                        <option>Đang thực tập</option>
+                                        <option>Tạm ngưng</option>
                                     </select>
                                 </div>
                             </div>
@@ -129,14 +137,14 @@
                                                         class="mask mask-squircle w-12 h-12"
                                                     >
                                                         <img
-                                                            src="https://i.pravatar.cc/160?img=1"
-                                                            alt="Intern"
+                                                            src={data.students.avatar}
+                                                            alt="Sinh viên"
                                                         />
                                                     </div>
                                                 </div>
                                                 <div>
                                                     <div class="font-medium">
-                                                        Tên sinh viên
+                                                        {data.students}
                                                     </div>
                                                     <div
                                                         class="text-sm opacity-70"
