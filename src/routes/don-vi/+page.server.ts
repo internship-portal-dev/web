@@ -3,18 +3,20 @@ import { baseCallAPI } from "$lib";
 import type { BaseResponse } from "$lib";
 
 type Student = {
-    id: string;
-    fullName: string;
-    avatar: string;
-    batch: string;
-    hoursTotals: number;
-    hoursThisMonth: number;
-    faculty: string;
-    status: string;
+  id: string;
+  fullName: string;
+  avatar: string;
+  batch: string;
+  hoursTotals: number;
+  hoursThisMonth: number;
+  faculty: string;
+  status: string;
 }
 
 type Students = {
-    students: Student[]
+  students: Student[];
+  statusActive: number;
+  statusPause: number;
 }
 
 // export const load: PageServerLoad = async ({cookies}) => {
@@ -31,41 +33,43 @@ type Students = {
 // }
 
 export const load: PageServerLoad = () => {
-    const Students: Students = {
-         students: [
-    {
-      id: "SV001",
-      fullName: "Nguyễn Văn A",
-      avatar: "https://i.pravatar.cc/150?img=1",
-      batch: "2025-06",   // thêm batch
-      hoursTotals: 120,
-      hoursThisMonth: 40,
-      faculty: "Công nghệ thông tin",
-      status: "đang thực tập"
-    },
-    {
-      id: "SV002",
-      fullName: "Trần Thị B",
-      avatar: "https://i.pravatar.cc/150?img=2",
-      batch: "2025-06",
-      hoursTotals: 100,
-      hoursThisMonth: 35,
-      faculty: "Kỹ thuật phần mềm",
-      status: "đang thực tập"
-    },
-    {
-      id: "SV003",
-      fullName: "Lê Văn C",
-      avatar: "https://i.pravatar.cc/150?img=3",
-      batch: "2025-07",
-      hoursTotals: 80,
-      hoursThisMonth: 20,
-      faculty: "Hệ thống thông tin",
-      status: "tạm ngưng"
-    }
-        ]
-    };
+  const Students: Students = {
+    students: [
+      {
+        id: "SV001",
+        fullName: "Nguyễn Văn A",
+        avatar: "https://i.pravatar.cc/150?img=1",
+        batch: "2025-06",
+        hoursTotals: 120,
+        hoursThisMonth: 40,
+        faculty: "Công nghệ thông tin",
+        status: "active"
+      },
+      {
+        id: "SV002",
+        fullName: "Trần Thị B",
+        avatar: "https://i.pravatar.cc/150?img=2",
+        batch: "2025-06",
+        hoursTotals: 100,
+        hoursThisMonth: 35,
+        faculty: "K     ỹ thuật phần mềm",
+        status: "active"
+      },
+      {
+        id: "SV003",
+        fullName: "Lê Văn C",
+        avatar: "https://i.pravatar.cc/150?img=3",
+        batch: "2025-07",
+        hoursTotals: 80,
+        hoursThisMonth: 20,
+        faculty: "Hệ thống thông tin",
+        status: "paused"
+      }
+    ],
+    statusActive: 10,
+    statusPause:11
+  };
 
 
-    return Students;
+  return Students;
 }

@@ -36,7 +36,6 @@ export const load: LayoutServerLoad = async ({ cookies }) => {
                 const payloadJson = Buffer.from(response.data.data.at.split('.')[1], 'base64').toString('utf-8')
                 const payload = JSON.parse(payloadJson)
                 const role = payload?.role        
-                console.log(response.data)      
                 return { login: true, at: response.data.data.at, role: role };
             } else { 
                 return { login: false };

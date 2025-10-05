@@ -17,8 +17,7 @@
                 await invalidateAll();
             }
             loginResponse = response.data
-        } catch (err) {
-        }
+        } catch (err) {}
     };
 
 </script>
