@@ -13,10 +13,18 @@ type Student = {
   status: string;
 }
 
+type PageInfo = {
+  nextCursor: string | null,
+  prevCursor: string | null,
+  nextPage: boolean,
+  prevPage: boolean,
+}
+
 type Students = {
-  students: Student[];
   statusActive: number;
   statusPause: number;
+  pageInfo: PageInfo,
+  students: Student[];
 }
 
 // export const load: PageServerLoad = async ({cookies}) => {
@@ -64,10 +72,168 @@ export const load: PageServerLoad = () => {
         hoursThisMonth: 20,
         faculty: "Hệ thống thông tin",
         status: "paused"
+      }, {
+        id: "SV001",
+        fullName: "Nguyễn Văn A",
+        avatar: "https://i.pravatar.cc/150?img=1",
+        batch: "2025-06",
+        hoursTotals: 120,
+        hoursThisMonth: 40,
+        faculty: "Công nghệ thông tin",
+        status: "active"
+      },
+      {
+        id: "SV002",
+        fullName: "Trần Thị B",
+        avatar: "https://i.pravatar.cc/150?img=2",
+        batch: "2025-06",
+        hoursTotals: 100,
+        hoursThisMonth: 35,
+        faculty: "K     ỹ thuật phần mềm",
+        status: "active"
+      },
+       {
+        id: "SV001",
+        fullName: "Nguyễn Văn A",
+        avatar: "https://i.pravatar.cc/150?img=1",
+        batch: "2025-06",
+        hoursTotals: 120,
+        hoursThisMonth: 40,
+        faculty: "Công nghệ thông tin",
+        status: "active"
+      },
+      {
+        id: "SV002",
+        fullName: "Trần Thị B",
+        avatar: "https://i.pravatar.cc/150?img=2",
+        batch: "2025-06",
+        hoursTotals: 100,
+        hoursThisMonth: 35,
+        faculty: "K     ỹ thuật phần mềm",
+        status: "active"
+      },
+       {
+        id: "SV001",
+        fullName: "Nguyễn Văn A",
+        avatar: "https://i.pravatar.cc/150?img=1",
+        batch: "2025-06",
+        hoursTotals: 120,
+        hoursThisMonth: 40,
+        faculty: "Công nghệ thông tin",
+        status: "active"
+      },
+      {
+        id: "SV002",
+        fullName: "Trần Thị B",
+        avatar: "https://i.pravatar.cc/150?img=2",
+        batch: "2025-06",
+        hoursTotals: 100,
+        hoursThisMonth: 35,
+        faculty: "K     ỹ thuật phần mềm",
+        status: "active"
+      },
+       {
+        id: "SV001",
+        fullName: "Nguyễn Văn A",
+        avatar: "https://i.pravatar.cc/150?img=1",
+        batch: "2025-06",
+        hoursTotals: 120,
+        hoursThisMonth: 40,
+        faculty: "Công nghệ thông tin",
+        status: "active"
+      },
+      {
+        id: "SV002",
+        fullName: "Trần Thị B",
+        avatar: "https://i.pravatar.cc/150?img=2",
+        batch: "2025-06",
+        hoursTotals: 100,
+        hoursThisMonth: 35,
+        faculty: "K     ỹ thuật phần mềm",
+        status: "active"
+      },
+       {
+        id: "SV001",
+        fullName: "Nguyễn Văn A",
+        avatar: "https://i.pravatar.cc/150?img=1",
+        batch: "2025-06",
+        hoursTotals: 120,
+        hoursThisMonth: 40,
+        faculty: "Công nghệ thông tin",
+        status: "active"
+      },
+      {
+        id: "SV002",
+        fullName: "Trần Thị B",
+        avatar: "https://i.pravatar.cc/150?img=2",
+        batch: "2025-06",
+        hoursTotals: 100,
+        hoursThisMonth: 35,
+        faculty: "K     ỹ thuật phần mềm",
+        status: "active"
+      },
+       {
+        id: "SV001",
+        fullName: "Nguyễn Văn A",
+        avatar: "https://i.pravatar.cc/150?img=1",
+        batch: "2025-06",
+        hoursTotals: 120,
+        hoursThisMonth: 40,
+        faculty: "Công nghệ thông tin",
+        status: "active"
+      },
+      {
+        id: "SV002",
+        fullName: "Trần Thị B",
+        avatar: "https://i.pravatar.cc/150?img=2",
+        batch: "2025-06",
+        hoursTotals: 100,
+        hoursThisMonth: 35,
+        faculty: "K     ỹ thuật phần mềm",
+        status: "active"
+      },
+       {
+        id: "SV001",
+        fullName: "Nguyễn Văn A",
+        avatar: "https://i.pravatar.cc/150?img=1",
+        batch: "2025-06",
+        hoursTotals: 120,
+        hoursThisMonth: 40,
+        faculty: "Công nghệ thông tin",
+        status: "active"
+      },
+      {
+        id: "SV002",
+        fullName: "Trần Thị B",
+        avatar: "https://i.pravatar.cc/150?img=2",
+        batch: "2025-06",
+        hoursTotals: 100,
+        hoursThisMonth: 35,
+        faculty: "K     ỹ thuật phần mềm",
+        status: "active"
+      }, {
+        id: "SV001",
+        fullName: "Nguyễn Văn A",
+        avatar: "https://i.pravatar.cc/150?img=1",
+        batch: "2025-06",
+        hoursTotals: 120,
+        hoursThisMonth: 40,
+        faculty: "Công nghệ thông tin",
+        status: "active"
+      },
+      {
+        id: "SV002",
+        fullName: "Trần Thị B",
+        avatar: "https://i.pravatar.cc/150?img=2",
+        batch: "2025-06",
+        hoursTotals: 100,
+        hoursThisMonth: 35,
+        faculty: "K     ỹ thuật phần mềm",
+        status: "active"
       }
     ],
     statusActive: 10,
-    statusPause:11
+    statusPause: 11
   };
 
 

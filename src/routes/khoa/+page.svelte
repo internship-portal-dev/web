@@ -196,14 +196,23 @@
                                     </select>
                                 </div>
                                 <div class="form-control">
-                                    <select class="select select-bordered" bind:value={selectedStatus}>
+                                    <select
+                                        class="select select-bordered"
+                                        bind:value={selectedStatus}
+                                    >
                                         <option value="all">Trạng thái</option>
-                                        <option value="active">Đang thực tập</option>
-                                        <option value="paused">Tạm ngưng</option>
+                                        <option value="active"
+                                            >Đang thực tập</option
+                                        >
+                                        <option value="paused">Tạm ngưng</option
+                                        >
                                     </select>
                                 </div>
                                 <div class="form-control">
-                                    <select class="select select-bordered" bind:value={selectedFaculty}>
+                                    <select
+                                        class="select select-bordered"
+                                        bind:value={selectedFaculty}
+                                    >
                                         <option value="all">Khoa</option>
                                         <option value="Công nghệ thông tin"
                                             >Công nghệ thông tin</option
@@ -295,6 +304,13 @@
                                 </tbody>
                             </table>
                         </div>
+                    </div>
+                </div>
+                <div class="flex justify-center">
+                    <div class="join">
+                        <button class="join-item btn">«</button>
+                        <button class="join-item btn">Page 22</button>
+                        <button class="join-item btn">»</button>
                     </div>
                 </div>
             </div>

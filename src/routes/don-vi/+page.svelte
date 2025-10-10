@@ -12,11 +12,11 @@
         status: string;
     };
 
-    export let data
+    export let data;
     let modalInfo: HTMLDialogElement;
-    let modalTimeKeeping: HTMLDialogElement
-    let modalAddAccount : HTMLDialogElement
-    let modalAddItern: HTMLDialogElement
+    let modalTimeKeeping: HTMLDialogElement;
+    let modalAddAccount: HTMLDialogElement;
+    let modalAddItern: HTMLDialogElement;
 
     let selectedStudent: Student | null = null;
 
@@ -43,8 +43,8 @@
                 type="radio"
                 name="my_tabs"
                 id="tab-dashboard"
-                class="peer hidden" checked
-                
+                class="peer hidden"
+                checked
             />
             <div class="peer-checked:flex hidden flex-col p-4 gap-6">
                 <div class="flex items-center justify-between lg:hidden">
@@ -74,7 +74,9 @@
                     <div class="stats shadow w-full">
                         <div class="stat">
                             <div class="stat-title">Tổng số thực tập sinh</div>
-                            <div class="stat-value">{data.students.length}</div>
+                            <div class="stat-value">
+                                {data.statusActive + data.statusPause}
+                            </div>
                         </div>
                         <div class="stat">
                             <div class="stat-title">Đang thực tập</div>
@@ -217,6 +219,13 @@
                         </div>
                     </div>
                 </div>
+               <div class="flex justify-center">
+                 <div class="join">
+                    <button class="join-item btn">«</button>
+                    <button class="join-item btn">Page 22</button>
+                    <button class="join-item btn">»</button>
+                </div>
+               </div>
             </div>
             <div class="peer-checked:hidden hidden"></div>
         </div>
@@ -225,7 +234,7 @@
                 type="radio"
                 name="my_tabs"
                 id="tab-process"
-                class="peer hidden" 
+                class="peer hidden"
             />
             <div class="peer-checked:flex hidden flex-col p-4 gap-4">
                 <div class="flex items-center justify-between lg:hidden">
@@ -261,10 +270,14 @@
                             <button class="btn btn-outline"
                                 >Xuất danh sách thực tập sinh</button
                             >
-                            <button class="btn btn-outline" onclick={()=>modalAddAccount.showModal()}
+                            <button
+                                class="btn btn-outline"
+                                onclick={() => modalAddAccount.showModal()}
                                 >Thêm tài khoản trưởng đơn vị</button
                             >
-                            <button class="btn btn-outline" onclick={() => modalAddItern.showModal()}
+                            <button
+                                class="btn btn-outline"
+                                onclick={() => modalAddItern.showModal()}
                                 >Thêm thực tập sinh</button
                             >
                         </div>
@@ -505,7 +518,7 @@
                     class="input input-bordered"
                     placeholder="VD: 123456789"
                 />
-            </div>         
+            </div>
             <div class="form-control">
                 <label class="label" for="ah-role"
                     ><span class="label-text">Vai trò</span></label
@@ -524,7 +537,7 @@
     </div>
 </dialog>
 <!-- thêm intern -->
-<dialog class="modal" bind:this={modalAddItern} >
+<dialog class="modal" bind:this={modalAddItern}>
     <div class="modal-box w-11/12 max-w-xl">
         <h3 class="font-bold text-lg">Thêm thực tập sinh</h3>
         <div class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">

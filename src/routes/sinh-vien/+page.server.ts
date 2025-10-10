@@ -15,7 +15,7 @@ type Daily = {
 }
 
 type Monthly = {
-  month: Date;
+  monthYear: Date;
   hours: number
 }
 

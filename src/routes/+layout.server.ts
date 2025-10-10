@@ -1,7 +1,6 @@
 import type { LayoutServerLoad } from "./$types";
 import { baseCallAPI } from "$lib";
 import type { BaseResponse } from "$lib";
-import { redirect } from "@sveltejs/kit";
 
 interface GetTokenData { at: string }
 type GetTokenResponse = BaseResponse<GetTokenData>

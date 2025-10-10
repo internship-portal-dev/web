@@ -12,7 +12,7 @@
     
     const apiLogin = async () => {
         try {
-            const response = await baseCallAPI.post<BaseResponse>("/Login/Login", {studentID,pass});
+            const response = await baseCallAPI.post<BaseResponse>("/Login", {studentID,pass});
             if (response.data.success) {
                 await invalidateAll();
             }

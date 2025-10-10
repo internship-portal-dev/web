@@ -115,9 +115,6 @@
                         <div class="text-sm text-base-content/70">
                             Dự án: {data.project}
                         </div>
-                        <div class="text-sm text-base-content/70">
-                            Số thành viên: {data.sizeTeam}
-                        </div>
                     </div>
                 </div>
             </div>

@@ -8,7 +8,7 @@ const isServer = typeof window === 'undefined';
 let invalidationPromise: Promise<void> | null = null;
 
 export const baseCallAPI = axios.create({
-  baseURL: 'https://localhost:7170/api',
+  baseURL: 'https://localhost:7170/api/',
   headers: { "Content-Type": "application/json" },
   withCredentials: true,
   ...(isServer && {
