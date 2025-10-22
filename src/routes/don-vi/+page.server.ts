@@ -5,7 +5,6 @@ import type { BaseResponse } from "$lib";
 type Student = {
   id: string;
   fullName: string;
-  avatar: string;
   batch: string;
   hoursTotals: number;
   hoursThisMonth: number;
@@ -42,11 +41,19 @@ type Students = {
 
 export const load: PageServerLoad = () => {
   const Students: Students = {
+    statusActive: 10,
+    statusPause: 11,
+    pageInfo: 
+      {
+        nextCursor: "true",
+        prevCursor: "false",
+        nextPage: true,
+        prevPage: false
+      },
     students: [
       {
         id: "SV001",
         fullName: "Nguyễn Văn A",
-        avatar: "https://i.pravatar.cc/150?img=1",
         batch: "2025-06",
         hoursTotals: 120,
         hoursThisMonth: 40,
@@ -56,7 +63,6 @@ export const load: PageServerLoad = () => {
       {
         id: "SV002",
         fullName: "Trần Thị B",
-        avatar: "https://i.pravatar.cc/150?img=2",
         batch: "2025-06",
         hoursTotals: 100,
         hoursThisMonth: 35,
@@ -66,7 +72,6 @@ export const load: PageServerLoad = () => {
       {
         id: "SV003",
         fullName: "Lê Văn C",
-        avatar: "https://i.pravatar.cc/150?img=3",
         batch: "2025-07",
         hoursTotals: 80,
         hoursThisMonth: 20,
@@ -75,7 +80,6 @@ export const load: PageServerLoad = () => {
       }, {
         id: "SV001",
         fullName: "Nguyễn Văn A",
-        avatar: "https://i.pravatar.cc/150?img=1",
         batch: "2025-06",
         hoursTotals: 120,
         hoursThisMonth: 40,
@@ -85,17 +89,15 @@ export const load: PageServerLoad = () => {
       {
         id: "SV002",
         fullName: "Trần Thị B",
-        avatar: "https://i.pravatar.cc/150?img=2",
         batch: "2025-06",
         hoursTotals: 100,
         hoursThisMonth: 35,
         faculty: "K     ỹ thuật phần mềm",
         status: "active"
       },
-       {
+      {
         id: "SV001",
         fullName: "Nguyễn Văn A",
-        avatar: "https://i.pravatar.cc/150?img=1",
         batch: "2025-06",
         hoursTotals: 120,
         hoursThisMonth: 40,
@@ -105,17 +107,15 @@ export const load: PageServerLoad = () => {
       {
         id: "SV002",
         fullName: "Trần Thị B",
-        avatar: "https://i.pravatar.cc/150?img=2",
         batch: "2025-06",
         hoursTotals: 100,
         hoursThisMonth: 35,
         faculty: "K     ỹ thuật phần mềm",
         status: "active"
       },
-       {
+      {
         id: "SV001",
         fullName: "Nguyễn Văn A",
-        avatar: "https://i.pravatar.cc/150?img=1",
         batch: "2025-06",
         hoursTotals: 120,
         hoursThisMonth: 40,
@@ -125,17 +125,15 @@ export const load: PageServerLoad = () => {
       {
         id: "SV002",
         fullName: "Trần Thị B",
-        avatar: "https://i.pravatar.cc/150?img=2",
         batch: "2025-06",
         hoursTotals: 100,
         hoursThisMonth: 35,
         faculty: "K     ỹ thuật phần mềm",
         status: "active"
       },
-       {
+      {
         id: "SV001",
         fullName: "Nguyễn Văn A",
-        avatar: "https://i.pravatar.cc/150?img=1",
         batch: "2025-06",
         hoursTotals: 120,
         hoursThisMonth: 40,
@@ -145,17 +143,15 @@ export const load: PageServerLoad = () => {
       {
         id: "SV002",
         fullName: "Trần Thị B",
-        avatar: "https://i.pravatar.cc/150?img=2",
         batch: "2025-06",
         hoursTotals: 100,
         hoursThisMonth: 35,
         faculty: "K     ỹ thuật phần mềm",
         status: "active"
       },
-       {
+      {
         id: "SV001",
         fullName: "Nguyễn Văn A",
-        avatar: "https://i.pravatar.cc/150?img=1",
         batch: "2025-06",
         hoursTotals: 120,
         hoursThisMonth: 40,
@@ -165,17 +161,15 @@ export const load: PageServerLoad = () => {
       {
         id: "SV002",
         fullName: "Trần Thị B",
-        avatar: "https://i.pravatar.cc/150?img=2",
         batch: "2025-06",
         hoursTotals: 100,
         hoursThisMonth: 35,
         faculty: "K     ỹ thuật phần mềm",
         status: "active"
       },
-       {
+      {
         id: "SV001",
         fullName: "Nguyễn Văn A",
-        avatar: "https://i.pravatar.cc/150?img=1",
         batch: "2025-06",
         hoursTotals: 120,
         hoursThisMonth: 40,
@@ -185,17 +179,15 @@ export const load: PageServerLoad = () => {
       {
         id: "SV002",
         fullName: "Trần Thị B",
-        avatar: "https://i.pravatar.cc/150?img=2",
         batch: "2025-06",
         hoursTotals: 100,
         hoursThisMonth: 35,
         faculty: "K     ỹ thuật phần mềm",
         status: "active"
       },
-       {
+      {
         id: "SV001",
         fullName: "Nguyễn Văn A",
-        avatar: "https://i.pravatar.cc/150?img=1",
         batch: "2025-06",
         hoursTotals: 120,
         hoursThisMonth: 40,
@@ -205,7 +197,6 @@ export const load: PageServerLoad = () => {
       {
         id: "SV002",
         fullName: "Trần Thị B",
-        avatar: "https://i.pravatar.cc/150?img=2",
         batch: "2025-06",
         hoursTotals: 100,
         hoursThisMonth: 35,
@@ -214,7 +205,6 @@ export const load: PageServerLoad = () => {
       }, {
         id: "SV001",
         fullName: "Nguyễn Văn A",
-        avatar: "https://i.pravatar.cc/150?img=1",
         batch: "2025-06",
         hoursTotals: 120,
         hoursThisMonth: 40,
@@ -224,16 +214,13 @@ export const load: PageServerLoad = () => {
       {
         id: "SV002",
         fullName: "Trần Thị B",
-        avatar: "https://i.pravatar.cc/150?img=2",
         batch: "2025-06",
         hoursTotals: 100,
         hoursThisMonth: 35,
         faculty: "K     ỹ thuật phần mềm",
         status: "active"
       }
-    ],
-    statusActive: 10,
-    statusPause: 11
+    ]
   };
 
 

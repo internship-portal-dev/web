@@ -9,16 +9,16 @@
         hoursTotals: number;
         hoursThisMonth: number;
         faculty: string;
-        apartment: string;
+        department: string;
         status: string;
     };
 
     let { data } = $props();
     let modalInfo: HTMLDialogElement;
-    let selectedStudent: Student | null = null;
+    let selectedStudent = $state<Student | null>(null);
 
     let keywordSearch = $state("");
-    let selectedApartment = $state("all");
+    let selecteddepartment = $state("all");
     let selectedStatus = $state("all");
     let selectedFaculty = $state("all");
 
@@ -26,8 +26,8 @@
         await APILogout();
     };
 
-    const showModalInfo = (student: Student) => {
-        selectedStudent = student;
+    const showModalInfo = (student: any) => {
+        selectedStudent = student as Student;
         modalInfo.showModal();
     };
 
@@ -39,23 +39,23 @@
                     .includes(keywordSearch.toLowerCase()) ||
                 i.id.toLowerCase().includes(keywordSearch.toLowerCase());
 
-            const matchApartment =
-                selectedApartment === "all" ||
-                i.apartment === selectedApartment;
+            const matchdepartment =
+                selecteddepartment === "all" ||
+                i.department === selecteddepartment;
             const matchStatus =
                 selectedStatus === "all" || i.status === selectedStatus;
             const matchFaculty =
                 selectedFaculty === "all" || i.faculty === selectedFaculty;
 
             return (
-                matchKeyword && matchApartment && matchStatus && matchFaculty
+                matchKeyword && matchdepartment && matchStatus && matchFaculty
             );
         });
     });
 </script>
 
 <div class="drawer lg:drawer-open">
-    <input id="my-drawer" type="checkbox" class="drawer-toggle" />
+    <input id="khoa-drawer" type="checkbox" class="drawer-toggle" />
     <div class="drawer-content">
         <div class="">
             <input
@@ -107,7 +107,7 @@
                         <div class="stat">
                             <div class="stat-title">Số đơn vị</div>
                             <div class="stat-value">
-                                {data.apartments.length}
+                                {data.departments.length}
                             </div>
                         </div>
                     </div>
@@ -128,10 +128,12 @@
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        {#each data.apartments as i}
+                                        {#each data.departments as i}
                                             <tr>
                                                 <td class="">{i.fullName}</td>
-                                                <td>{data.apartments.length}</td
+                                                <td
+                                                    >{data.departments
+                                                        .length}</td
                                                 >
                                                 <td
                                                     ><span
@@ -185,10 +187,10 @@
                                 <div class="form-control">
                                     <select
                                         class="select select-bordered"
-                                        bind:value={selectedApartment}
+                                        bind:value={selecteddepartment}
                                     >
                                         <option value="all">Đơn vị</option>
-                                        {#each data.apartments as p}
+                                        {#each data.departments as p}
                                             <option value={p.fullName}
                                                 >{p.fullName}</option
                                             >
@@ -232,7 +234,7 @@
                                         <th>MSSV</th>
                                         <th>Khoa</th>
                                         <th>Đơn vị</th>
-                                        <th>Giờ tháng này</th>
+                                        <th>Tổng giờ</th>
                                         <th>Trạng thái</th>
                                         <th class="text-right">Hành động</th>
                                     </tr>
@@ -270,8 +272,8 @@
                                             </td>
                                             <td>{p.id}</td>
                                             <td>{p.faculty}</td>
-                                            <td>{p.apartment}</td>
-                                            <td>{p.hoursThisMonth}h</td>
+                                            <td>{p.department}</td>
+                                            <td>{p.hoursTotals}</td>
                                             <td>
                                                 {#if p.status === "active"}
                                                     <div
@@ -314,9 +316,8 @@
                     </div>
                 </div>
             </div>
-
-            <div class="peer-checked:hidden hidden"></div>
         </div>
+
         <div class="">
             <input
                 type="radio"
@@ -350,21 +351,112 @@
                 </div>
                 <div class="card bg-base-100 shadow">
                     <div class="card-body">
-                        <h2 class="card-title">Báo cáo tổng hợp</h2>
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <button class="btn btn-outline"
                                 >Xuất báo cáo toàn khoa</button
                             >
                             <button class="btn btn-outline"
-                                >Xuất danh sách theo đơn vị</button
-                            >
-                            <button class="btn btn-outline"
-                                >Thống kê theo khoa</button
-                            >
-                            <button class="btn btn-outline"
-                                >Báo cáo tiến độ</button
-                            >
+                                >Xuất danh sách theo đơn vị</button>
                         </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="">
+            <input
+                type="radio"
+                name="my_tabs"
+                id="tab-intern"
+                class="peer hidden" checked
+            />
+            <div class="peer-checked:flex hidden flex-col p-4 gap-6">
+               <div class="card bg-base-100 shadow">
+                    <div class="card-body">
+                        <div class="flex items-center justify-between w-full">
+                            <div class="flex items-center gap-2">
+                                <button class="btn btn-outline"
+                                    >Xác nhận tất cả</button
+                                >
+                                <button class="btn btn-primary">Lưu</button>
+                            </div>
+                        </div>
+
+                        <div class="overflow-x-auto mt-4">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Sinh viên</th>
+                                        <th>MSSV</th>
+                                        <th>Khoa</th>
+                                        <th>Đơn vị</th>
+                                        <th>Năm</th>
+                                        <th class="text-right">Hành động</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {#each filteredInterns as p}
+                                        <tr>
+                                            <td>
+                                                <div
+                                                    class="flex items-center gap-3"
+                                                >
+                                                    <div class="avatar">
+                                                        <div
+                                                            class="mask mask-squircle w-12 h-12"
+                                                        >
+                                                            <img
+                                                                src={p.avatar}
+                                                                alt="sinh viên"
+                                                            />
+                                                        </div>
+                                                    </div>
+                                                    <div>
+                                                        <div
+                                                            class="font-medium"
+                                                        >
+                                                            {p.fullName}
+                                                        </div>
+                                                        <div
+                                                            class="text-sm opacity-70"
+                                                        >
+                                                            Tổng: {p.hoursTotals}
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td>{p.id}</td>
+                                            <td>{p.faculty}</td>
+                                            <td>{p.department}</td>
+                                            <td
+                                                >{p.batch
+                                                    ? p.batch.slice(0, 4)
+                                                    : ""}</td
+                                            >
+                                            <td>
+                                                <div
+                                                    class="flex justify-end gap-2"
+                                                >
+                                                    <button
+                                                        class="btn btn-outline btn-xs"
+                                                        onclick={() =>
+                                                            showModalInfo(p)}
+                                                        >Xem</button
+                                                    >
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    {/each}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex justify-center">
+                    <div class="join">
+                        <button class="join-item btn">«</button>
+                        <button class="join-item btn">Page 22</button>
+                        <button class="join-item btn">»</button>
                     </div>
                 </div>
             </div>
@@ -405,25 +497,47 @@
                     class="flex items-center gap-3 p-3 rounded-lg hover:bg-base-300 cursor-pointer"
                 >
                     <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke-width="1.5"
+                            stroke="currentColor"
+                            class="w-5 h-5"
+                        >
+                            <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"
+                            />
+                        </svg>
+                    Tác vụ
+                </label>
+            </li>
+            <li>
+                <label
+                    for="tab-intern"
+                    class="flex items-center gap-3 p-3 rounded-lg hover:bg-base-300 cursor-pointer"
+                >
+                    <svg
                         xmlns="http://www.w3.org/2000/svg"
                         fill="none"
                         viewBox="0 0 24 24"
                         stroke-width="1.5"
                         stroke="currentColor"
-                        class="size-6"
+                        class="w-5 h-5"
                     >
                         <path
                             stroke-linecap="round"
                             stroke-linejoin="round"
-                            d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 0 1 3 19.875v-6.75ZM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V8.625ZM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125v-15.75Z"
+                            d="M12 4.5v15M4.5 12h15"
                         />
                     </svg>
-                    Báo cáo
+                    Xác nhận
                 </label>
             </li>
             <li class="mt-auto">
-                <a
-                    href=""
+                <button
+                    type="button"
                     class="flex items-center gap-3 p-3 rounded-lg hover:bg-red-100 text-red-600 hover:text-red-700"
                     onclick={Logout}
                 >
@@ -444,7 +558,7 @@
                     </svg>
 
                     Đăng xuất
-                </a>
+                </button>
             </li>
         </ul>
     </div>
@@ -472,7 +586,7 @@
                         Đợt: {selectedStudent.batch}
                     </div>
                     <div class="text-sm opacity-70">
-                        Đơn vị: {selectedStudent.apartment}
+                        Đơn vị: {selectedStudent.department}
                     </div>
                     <div class="text-sm">
                         Trạng thái:

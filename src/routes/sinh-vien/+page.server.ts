@@ -4,7 +4,6 @@ import type { BaseResponse } from "$lib";
 
 type Teacher = {
   fullName: string;
-  avatar: string;
   faculty: string;
   phoneNumber: string;
 };
@@ -15,7 +14,7 @@ type Daily = {
 }
 
 type Monthly = {
-  monthYear: Date;
+  month: Date;
   hours: number
 }
 
@@ -54,8 +53,8 @@ type Student = {
 //     return { success: false }
 // }
 
-export const load: PageServerLoad = async ({ cookies }) => {
-  const mockStudent:
+export const load: PageServerLoad = () => {
+    const mockStudent:
     Student = {
     fullName: "Nguyễn Văn A",
     hoursTotals: 120,
@@ -99,7 +98,6 @@ export const load: PageServerLoad = async ({ cookies }) => {
     ],
     advisor: {
       fullName: "TS. Trần Văn B",
-      avatar: "https://i.pravatar.cc/160?img=15",
       faculty: "Khoa CNTT",
       phoneNumber: "0123456789",
     },

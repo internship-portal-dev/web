@@ -1,10 +1,11 @@
 <script lang="ts">
     import { APILogout } from "$lib";
 
+    export let data;
+
     type Student = {
         id: string;
         fullName: string;
-        avatar: string;
         batch: string;
         hoursTotals: number;
         hoursThisMonth: number;
@@ -12,7 +13,6 @@
         status: string;
     };
 
-    export let data;
     let modalInfo: HTMLDialogElement;
     let modalTimeKeeping: HTMLDialogElement;
     let modalAddAccount: HTMLDialogElement;
@@ -36,7 +36,7 @@
 </script>
 
 <div class="drawer lg:drawer-open">
-    <input id="my-drawer" type="checkbox" class="drawer-toggle" />
+    <input id="donvi-drawer" type="checkbox" class="drawer-toggle" />
     <div class="drawer-content">
         <div class="">
             <input
@@ -156,16 +156,6 @@
                                                 <div
                                                     class="flex items-center gap-3"
                                                 >
-                                                    <div class="avatar">
-                                                        <div
-                                                            class="mask mask-squircle w-12 h-12"
-                                                        >
-                                                            <img
-                                                                src={i.avatar}
-                                                                alt="Sinh viên"
-                                                            />
-                                                        </div>
-                                                    </div>
                                                     <div>
                                                         <div
                                                             class="font-medium"
@@ -219,16 +209,17 @@
                         </div>
                     </div>
                 </div>
-               <div class="flex justify-center">
-                 <div class="join">
-                    <button class="join-item btn">«</button>
-                    <button class="join-item btn">Page 22</button>
-                    <button class="join-item btn">»</button>
+                <div class="flex justify-center">
+                    <div class="join">
+                        <button class="join-item btn">«</button>
+                        <button class="join-item btn">Page 22</button>
+                        <button class="join-item btn">»</button>
+                    </div>
                 </div>
-               </div>
             </div>
             <div class="peer-checked:hidden hidden"></div>
         </div>
+
         <div class="">
             <input
                 type="radio"
@@ -262,7 +253,6 @@
                 </div>
                 <div class="card bg-base-100 shadow">
                     <div class="card-body">
-                        <h2 class="card-title">Công việc nhanh</h2>
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <button class="btn btn-outline"
                                 >Xuất báo cáo tháng</button
@@ -273,12 +263,7 @@
                             <button
                                 class="btn btn-outline"
                                 onclick={() => modalAddAccount.showModal()}
-                                >Thêm tài khoản trưởng đơn vị</button
-                            >
-                            <button
-                                class="btn btn-outline"
-                                onclick={() => modalAddItern.showModal()}
-                                >Thêm thực tập sinh</button
+                                >Thêm tài khoản giám sát</button
                             >
                         </div>
                     </div>
@@ -351,6 +336,86 @@
                 </div>
             </div>
         </div>
+
+        <div class="">
+            <input
+                type="radio"
+                name="my_tabs"
+                id="tab-intern"
+                class="peer hidden"
+            />
+            <div class="peer-checked:flex hidden flex-col p-4 gap-6">
+                <div class="card bg-base-100 shadow">
+                    <div class="card-body">
+                        <div class="flex items-center justify-between w-full">
+                            <div class="flex items-center gap-2">
+                                <button class="btn btn-outline"
+                                    >Tiếp nhận tất cả</button
+                                >
+                                <button class="btn btn-primary">Lưu</button>
+                            </div>
+                        </div>
+
+                        <div class="overflow-x-auto mt-4">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>MSSV</th>
+                                        <th>Khoa</th>
+                                        <th>Đơn vị</th>
+                                        <th class="text-right">Hành động</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>
+                                            <div
+                                                class="flex items-center gap-3"
+                                            >
+
+                                                <div>
+                                                    <div
+                                                        class="font-medium"
+                                                    ></div>
+                                                    <div
+                                                        class="text-sm opacity-70"
+                                                    >
+                                                        Tổng:
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td>
+                                            <div class="flex justify-end gap-2">
+                                                <button
+                                                    class="btn btn-primary btn-xs"
+                                                    >Tiếp nhận</button
+                                                >
+                                                <button
+                                                    class="btn btn-error btn-xs"
+                                                    >Không</button
+                                                >
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex justify-center">
+                    <div class="join">
+                        <button class="join-item btn">«</button>
+                        <button class="join-item btn">Page 22</button>
+                        <button class="join-item btn">»</button>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 
     <div class="drawer-side">
@@ -392,15 +457,37 @@
                         viewBox="0 0 24 24"
                         stroke-width="1.5"
                         stroke="currentColor"
-                        class="size-6"
+                        class="w-5 h-5"
                     >
                         <path
                             stroke-linecap="round"
                             stroke-linejoin="round"
-                            d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z"
-                        ></path>
+                            d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"
+                        />
                     </svg>
                     Tác vụ
+                </label>
+            </li>
+            <li>
+                <label
+                    for="tab-intern"
+                    class="flex items-center gap-3 p-3 rounded-lg hover:bg-base-300 cursor-pointer"
+                >
+                    <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke-width="1.5"
+                        stroke="currentColor"
+                        class="w-5 h-5"
+                    >
+                        <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            d="M12 4.5v15M4.5 12h15"
+                        />
+                    </svg>
+                    Tiếp nhận
                 </label>
             </li>
             <li class="mt-auto">
@@ -431,16 +518,10 @@
     </div>
 </div>
 
-<!-- thông tin intern -->
 <dialog class="modal" bind:this={modalInfo}>
     <div class="modal-box w-11/12 max-w-2xl">
         <h3 class="font-bold text-lg">Thông tin thực tập sinh</h3>
         <div class="mt-4 flex items-start gap-4">
-            <div class="avatar">
-                <div class="w-20 rounded-full">
-                    <img src={selectedStudent?.avatar} alt="sinh viên" />
-                </div>
-            </div>
             <div class="space-y-1">
                 <div class="font-semibold">
                     Tên sinh viên:{selectedStudent?.fullName}
@@ -467,7 +548,7 @@
         </div>
     </div>
 </dialog>
-<!-- chấm công -->
+
 <dialog class="modal" bind:this={modalTimeKeeping}>
     <div class="modal-box w-11/12 max-w-xl">
         <h3 class="font-bold text-lg">Chấm công</h3>
@@ -503,30 +584,27 @@
         </div>
     </div>
 </dialog>
-<!-- thêm account -->
+
 <dialog class="modal" bind:this={modalAddAccount}>
     <div class="modal-box w-11/12 max-w-xl">
-        <h3 class="font-bold text-lg">Thêm tài khoản quyền trưởng đơn vị</h3>
-        <div class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div class="form-control">
-                <label class="label" for="ah-name"
-                    ><span class="label-text">Mã sinh viên</span></label
-                >
+        <h3 class="font-bold text-lg">Thêm tài khoản giám sát</h3>
+        <div class="mt-4 grid grid-cols-1">
+            <label class="floating-label ">
+                <span>Mã sinh viên</span>
                 <input
-                    id="ah-name"
                     type="text"
-                    class="input input-bordered"
-                    placeholder="VD: 123456789"
+                    placeholder="Mã sinh viên"
+                    class="input input-md w-full"
                 />
-            </div>
-            <div class="form-control">
+            </label>
+            <!-- <div class="form-control">
                 <label class="label" for="ah-role"
                     ><span class="label-text">Vai trò</span></label
                 >
                 <select id="ah-role" class="select select-bordered">
                     <option selected>Trưởng đơn vị</option>
                 </select>
-            </div>
+            </div> -->
         </div>
         <div class="modal-action">
             <button class="btn btn-primary">Tạo tài khoản</button>
@@ -536,7 +614,7 @@
         </div>
     </div>
 </dialog>
-<!-- thêm intern -->
+
 <dialog class="modal" bind:this={modalAddItern}>
     <div class="modal-box w-11/12 max-w-xl">
         <h3 class="font-bold text-lg">Thêm thực tập sinh</h3>

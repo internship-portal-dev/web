@@ -46,14 +46,14 @@ baseCallAPI.interceptors.response.use(
           });
         }
         await invalidationPromise;
-        const refreshedToken = get(AT); 
+        const refreshedToken = get(AT);
         originalRequest.headers.Authorization = `Bearer ${refreshedToken}`;
         return baseCallAPI(originalRequest);
       }
     }
     let message: string = "";
-    if (error.response && error.response.status >= 500 && error.response.status < 600 || !error.response && error.request) message = "có lỗi xảy ra, vui lòng liên hệ quản trị viên!";
-    else if (!error.response && !error.request) message = "vui lòng kiểm tra kết nối mạng!";
+    if (!error.response && !error.request) message = "vui lòng kiểm tra kết nối mạng!";
+    else if (error.response && error.response.status >= 500 && error.response.status < 600 || !error.response && error.request) message = "có lỗi xảy ra, vui lòng liên hệ quản trị viên!";
     apiErrorMessStore.set({ mess: message, time: Date.now() });
     return Promise.reject(message || error);
   }

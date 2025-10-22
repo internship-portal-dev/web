@@ -8,13 +8,12 @@ type Student = {
     avatar: string;
     batch: string;
     hoursTotals: number;
-    hoursThisMonth: number;
     faculty: string;
-    apartment: string;
+    department: string;
     status: string;
 }
 
-type Apartment = {
+type department = {
     id: number;
     fullName: string;
     studentCount: number;
@@ -22,11 +21,21 @@ type Apartment = {
     pausedCount: number;
 }
 
+type newIntern = {
+    id: string;
+    fullName: string;
+    avatar: string;
+    batch: string;
+    faculty: string;
+    department: string;
+}
+
 type Faculty = {
-    students: Student[];
-    apartments: Apartment[];
     statusActive: number;
-    statusPause: number
+    statusPause: number;
+    students: Student[];
+    departments: department[];
+    newInterns: newIntern[]
 }
 
 export const load: PageServerLoad = () => {
@@ -41,7 +50,7 @@ export const load: PageServerLoad = () => {
                 hoursTotals: 120,
                 hoursThisMonth: 20,
                 faculty: 'Công nghệ thông tin',
-                apartment: "Phòng Thí Nghiệm AI",
+                department: "Phòng Thí Nghiệm AI",
                 status: 'active'
             },
             {
@@ -52,12 +61,12 @@ export const load: PageServerLoad = () => {
                 hoursTotals: 200,
                 hoursThisMonth: 35,
                 faculty: 'Điện tử - cơ điện',
-                apartment: "Phòng IoT",
+                department: "Phòng IoT",
 
                 status: 'paused'
             }
         ],
-        apartments: [
+        departments: [
             {
                 id: 1,
                 fullName: 'Phòng Thí Nghiệm AI',
