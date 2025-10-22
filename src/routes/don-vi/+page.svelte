@@ -372,7 +372,6 @@
                                             <div
                                                 class="flex items-center gap-3"
                                             >
-
                                                 <div>
                                                     <div
                                                         class="font-medium"
@@ -589,7 +588,7 @@
     <div class="modal-box w-11/12 max-w-xl">
         <h3 class="font-bold text-lg">Thêm tài khoản giám sát</h3>
         <div class="mt-4 grid grid-cols-1">
-            <label class="floating-label ">
+            <label class="floating-label">
                 <span>Mã sinh viên</span>
                 <input
                     type="text"

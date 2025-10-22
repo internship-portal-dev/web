@@ -1,11 +1,12 @@
 <script lang="ts">
 	let { data } = $props();
-	import type { Department } from "./+page.server";
 	import { env } from "$env/dynamic/public";
 
 	let selectedFacultyId = $state<number | null>(null);
-	let selectedDepartmentName = $state("");
-	let availableDepartments = $state<Department[]>([]);
+	let selectedDepartmentId = $state<number | null>(null);
+    let selectedPositionId = $state<number | null>(null);
+	let availableDepartments = $state<{ id: number; name: string }[]>([]);
+    let availablePositions = $state<{ id: number; name: string }[]>([]);
 	let fullName = $state("");
 	let studentId = $state("");
 	let className = $state("");
@@ -22,16 +23,25 @@
 
 	$effect(() => {
 		if (selectedFacultyId) {
-			const selectedFaculty = data.faculties.find(
-				(f) => f.id === selectedFacultyId,
+			availableDepartments = data.departments.filter(
+				(d) => d.facultyId === selectedFacultyId,
 			);
-			availableDepartments = selectedFaculty
-				? selectedFaculty.department
-				: [];
 		} else {
 			availableDepartments = [];
 		}
-		selectedDepartmentName = "";
+		selectedDepartmentId = null;
+		selectedPositionId = null;
+	});
+
+	$effect(() => {
+		if (selectedDepartmentId) {
+			availablePositions = data.positions.filter(
+				(p) => p.departmentId === selectedDepartmentId,
+			);
+		} else {
+			availablePositions = [];
+		}
+		selectedPositionId = null;
 	});
 
 	let isFormValid = $derived(
@@ -43,7 +53,8 @@
 			citizenId.trim() !== "" &&
 			registrationTurn !== null &&
 			selectedFacultyId !== null &&
-			selectedDepartmentName !== "",
+			selectedDepartmentId !== null &&
+			selectedPositionId !== null,
 	);
 </script>
 
@@ -231,16 +242,14 @@
 
 					<div class="form-control space-y-2">
 						<label class="label" for="faculty-select">
-							<span class="label-text font-bold"
-								>Chọn Khoa/Đơn vị</span
-							>
+							<span class="label-text font-bold">Chọn Khoa</span>
 						</label>
 						<select
 							id="faculty-select"
 							bind:value={selectedFacultyId}
 							class="select select-bordered w-full"
 						>
-							<option value={null}>-- Chọn Đơn vị --</option>
+							<option value={null}>-- Chọn khoa --</option>
 							{#each data.faculties as q}
 								<option value={q.id}>{q.name}</option>
 							{/each}
@@ -249,23 +258,37 @@
 
 					<div class="form-control space-y-2">
 						<label class="label" for="department-select">
-							<span class="label-text font-bold">Chọn Vị trí</span
-							>
+							<span class="label-text font-bold">Chọn đơn vị</span>
 						</label>
 						<select
 							id="department-select"
-							bind:value={selectedDepartmentName}
+							bind:value={selectedDepartmentId}
 							class="select select-bordered w-full"
 							disabled={!selectedFacultyId}
 						>
-							<option disabled value=""
-								>-- Vui lòng chọn đơn vị trước --</option
-							>
+							<option value={null}>-- Vui lòng chọn vị trí --</option>
 							{#each availableDepartments as i}
 								<option value={i.id}>{i.name}</option>
 							{/each}
 						</select>
 					</div>
+
+							<div class="form-control space-y-2">
+								<label class="label" for="position-select">
+									<span class="label-text font-bold">Chọn Vị trí</span>
+								</label>
+								<select
+									id="position-select"
+									bind:value={selectedPositionId}
+									class="select select-bordered w-full"
+									disabled={!selectedDepartmentId}
+								>
+									<option value={null}>-- Vui lòng chọn vị trí --</option>
+									{#each availablePositions as p}
+										<option value={p.id}>{p.name}</option>
+									{/each}
+								</select>
+							</div>
 
 					<div class="form-control mt-6">
 						<button
