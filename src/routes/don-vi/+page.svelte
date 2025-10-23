@@ -1,24 +1,45 @@
 <script lang="ts">
-    import { APILogout } from "$lib";
+    import { APILogout, StudentIdGroup } from "$lib";
+    import type { Student } from "./+page.server";
+    import { APITiepNhan, type NewIntern } from "./api";
 
-    export let data;
-
-    type Student = {
-        id: string;
-        fullName: string;
-        batch: string;
-        hoursTotals: number;
-        hoursThisMonth: number;
-        faculty: string;
-        status: string;
-    };
+    let { data } = $props();
 
     let modalInfo: HTMLDialogElement;
     let modalTimeKeeping: HTMLDialogElement;
     let modalAddAccount: HTMLDialogElement;
     let modalAddItern: HTMLDialogElement;
 
-    let selectedStudent: Student | null = null;
+    let keywordSearch = $state("");
+    let selectedBatch = $state("all");
+    let selectedStatus = $state("all");
+    let selectedPosition = $state("all");
+
+    let selectedStudent = $state<Student | null>(null);
+    let supervisorStudentIds = $state<string[]>([""]);
+
+    let newInterns = $state<NewIntern[]>([]);
+
+    const filteredInterns = $derived.by(() => {
+        return data.students.filter((i) => {
+            const matchKeyword =
+                i.fullName
+                    .toLowerCase()
+                    .includes(keywordSearch.toLowerCase()) ||
+                i.studentCode
+                    .toLowerCase()
+                    .includes(keywordSearch.toLowerCase());
+
+            const matchBatch =
+                selectedBatch === "all" || i.batch === selectedBatch;
+            const matchStatus =
+                selectedStatus === "all" || i.status === selectedStatus;
+            const matchPosition =
+                selectedPosition === "all" || i.position === selectedPosition;
+
+            return matchKeyword && matchBatch && matchStatus && matchPosition;
+        });
+    });
 
     const showModalInfo = (student: Student) => {
         selectedStudent = student;
@@ -30,9 +51,11 @@
         modalTimeKeeping.showModal();
     };
 
-    const Logout = async () => {
-        await APILogout();
-    };
+    const isBtnAddAccount = $derived(supervisorStudentIds.length > 1);
+
+    const Logout = async () =>  await APILogout();
+
+    const TiepNhan = async () => newInterns = await APITiepNhan()
 </script>
 
 <div class="drawer lg:drawer-open">
@@ -113,6 +136,7 @@
                                             /></svg
                                         >
                                         <input
+                                            bind:value={keywordSearch}
                                             aria-label="Tìm kiếm thực tập sinh"
                                             type="text"
                                             class="grow"
@@ -121,18 +145,31 @@
                                     </label>
                                 </div>
                                 <div class="form-control">
-                                    <select class="select select-bordered">
-                                        <option>Đợt: Tất cả</option>
-                                        {#each Array.from(new Set(data.students.map((s) => s.batch))) as i}
-                                            <option>{i}</option>
-                                        {/each}
+                                    <select
+                                        class="select select-bordered"
+                                        bind:value={selectedStatus}
+                                    >
+                                        <option value="all"
+                                            >Trạng thái: Tất cả</option
+                                        >
+                                        <option value="active"
+                                            >Đang thực tập</option
+                                        >
+                                        <option value="paused">Tạm ngưng</option
+                                        >
                                     </select>
                                 </div>
                                 <div class="form-control">
-                                    <select class="select select-bordered">
-                                        <option>Trạng thái: Tất cả</option>
-                                        <option>Đang thực tập</option>
-                                        <option>Tạm ngưng</option>
+                                    <select
+                                        class="select select-bordered"
+                                        bind:value={selectedPosition}
+                                    >
+                                        <option value="all"
+                                            >Vị trí: Tất cả</option
+                                        >
+                                        {#each Array.from(new Set(data.students.map((s) => s.position))) as i}
+                                            <option>{i}</option>
+                                        {/each}
                                     </select>
                                 </div>
                             </div>
@@ -141,16 +178,22 @@
                             <table class="table">
                                 <thead>
                                     <tr>
-                                        <th>Sinh viên</th>
+                                        <th>Tên</th>
                                         <th>MSSV</th>
+                                        <th>Lớp</th>
+                                        <th>Số điện thoại</th>
+                                        <th>Email</th>
+                                        <th>CCCD</th>
+                                        <th>Lần đầu</th>
                                         <th>Khoa</th>
-                                        <th>Giờ tháng này</th>
+                                        <th>Đơn vị</th>
+                                        <th>Vị trí</th>
                                         <th>Trạng thái</th>
                                         <th class="text-right">Hành động</th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    {#each data.students as i}
+                                    {#each filteredInterns as i}
                                         <tr>
                                             <td>
                                                 <div
@@ -170,9 +213,15 @@
                                                     </div>
                                                 </div>
                                             </td>
-                                            <td>{i.id}</td>
+                                            <td>{i.studentCode}</td>
+                                            <td>{i.class}</td>
+                                            <td>{i.phoneNumber}</td>
+                                            <td>{i.email}</td>
+                                            <td>{i.idCard}</td>
+                                            <td>{i.isFirst}</td>
                                             <td>{i.faculty}</td>
-                                            <td>{i.hoursThisMonth}</td>
+                                            <td>{i.departmend}</td>
+                                            <td>{i.position}</td>
                                             <td>
                                                 <div
                                                     class="badge {i.status ===
@@ -187,19 +236,62 @@
                                                 <div
                                                     class="flex justify-end gap-2"
                                                 >
-                                                    <button
-                                                        class="btn btn-outline btn-xs"
-                                                        onclick={() =>
-                                                            showModalInfo(i)}
-                                                        >Xem</button
+                                                    <div
+                                                        class="tooltip"
+                                                        data-tip="hoàn thành sớm"
                                                     >
-                                                    <button
-                                                        class="btn btn-primary btn-xs"
-                                                        onclick={() =>
-                                                            showModalTimeKeeping(
-                                                                i,
-                                                            )}>Chấm công</button
+                                                        <button
+                                                            class="btn btn-outline btn-xs"
+                                                            onclick={() =>
+                                                                showModalInfo(
+                                                                    i,
+                                                                )}
+                                                            aria-label="Xem"
+                                                        >
+                                                            <svg
+                                                                xmlns="http://www.w3.org/2000/svg"
+                                                                class="w-4 h-4"
+                                                                fill="none"
+                                                                viewBox="0 0 24 24"
+                                                                stroke-width="2"
+                                                                stroke="currentColor"
+                                                            >
+                                                                <path
+                                                                    stroke-linecap="round"
+                                                                    stroke-linejoin="round"
+                                                                    d="M5 13l4 4L19 7"
+                                                                />
+                                                            </svg>
+                                                        </button>
+                                                    </div>
+                                                    <div
+                                                        class="tooltip"
+                                                        data-tip="chấm giờ"
                                                     >
+                                                        <button
+                                                            class="btn btn-outline btn-xs"
+                                                            onclick={() =>
+                                                                showModalTimeKeeping(
+                                                                    i,
+                                                                )}
+                                                            aria-label="Chấm giờ"
+                                                        >
+                                                            <svg
+                                                                xmlns="http://www.w3.org/2000/svg"
+                                                                class="w-4 h-4"
+                                                                fill="none"
+                                                                viewBox="0 0 24 24"
+                                                                stroke-width="2"
+                                                                stroke="currentColor"
+                                                            >
+                                                                <path
+                                                                    stroke-linecap="round"
+                                                                    stroke-linejoin="round"
+                                                                    d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"
+                                                                />
+                                                            </svg>
+                                                        </button>
+                                                    </div>
                                                 </div>
                                             </td>
                                         </tr>
@@ -270,7 +362,7 @@
                 </div>
                 <div class="card bg-base-100 shadow">
                     <div class="card-body">
-                        <h2 class="card-title">Chấm công theo ngày</h2>
+                        <h2 class="card-title">Chấm giờ theo ngày</h2>
                         <div
                             class="flex flex-col md:flex-row md:items-end gap-4"
                         >
@@ -297,7 +389,7 @@
                             <table class="table">
                                 <thead>
                                     <tr>
-                                        <th>Intern</th>
+                                        <th>Tên</th>
                                         <th>MSSV</th>
                                         <th>Giờ trong ngày</th>
                                     </tr>
@@ -306,7 +398,7 @@
                                     {#each data.students as i}
                                         <tr>
                                             <td>{i.fullName}</td>
-                                            <td>{i.id}</td>
+                                            <td>{i.studentCode}</td>
                                             <td>
                                                 <select
                                                     class="select select-bordered select-sm w-32"
@@ -343,6 +435,7 @@
                 name="my_tabs"
                 id="tab-intern"
                 class="peer hidden"
+                onclick={TiepNhan}
             />
             <div class="peer-checked:flex hidden flex-col p-4 gap-6">
                 <div class="card bg-base-100 shadow">
@@ -357,60 +450,60 @@
                         </div>
 
                         <div class="overflow-x-auto mt-4">
-                            <table class="table">
-                                <thead>
-                                    <tr>
-                                        <th>MSSV</th>
-                                        <th>Khoa</th>
-                                        <th>Đơn vị</th>
-                                        <th class="text-right">Hành động</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr>
-                                        <td>
-                                            <div
-                                                class="flex items-center gap-3"
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th>Sinh viên</th>
+                                            <th>Khoa</th>
+                                            <th>Đơn vị</th>
+                                            <th>Vị trí</th>
+                                            <th class="text-right">Hành động</th
                                             >
-                                                <div>
-                                                    <div
-                                                        class="font-medium"
-                                                    ></div>
-                                                    <div
-                                                        class="text-sm opacity-70"
-                                                    >
-                                                        Tổng:
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {#each newInterns as p }
+                                            <tr>
+                                            <td>
+                                                <div
+                                                    class="flex items-center gap-3"
+                                                >
+                                                    <div>
+                                                        <div
+                                                            class="font-medium"
+                                                        >
+                                                            {p.fullName}
+                                                        </div>
+                                                        <div
+                                                            class="text-sm opacity-70"
+                                                        >
+                                                            {p.studentCode}
+                                                        </div>
                                                     </div>
                                                 </div>
-                                            </div>
-                                        </td>
-                                        <td></td>
-                                        <td></td>
-                                        <td></td>
-                                        <td></td>
-                                        <td>
-                                            <div class="flex justify-end gap-2">
-                                                <button
-                                                    class="btn btn-primary btn-xs"
-                                                    >Tiếp nhận</button
+                                            </td>
+                                            <td>{p.faculty}</td>
+                                            <td>{p.department}</td>
+                                            <td>{p.position}</td>
+                                            <td>
+                                                <div
+                                                    class="flex justify-end gap-2"
                                                 >
-                                                <button
-                                                    class="btn btn-error btn-xs"
-                                                    >Không</button
-                                                >
-                                            </div>
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </table>
+                                                    <button
+                                                        class="btn btn-primary btn-xs"
+                                                        >Tiếp nhận</button
+                                                    >
+                                                    <button
+                                                        class="btn btn-error btn-xs"
+                                                        >Từ chối</button
+                                                    >
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        {/each}
+                                    </tbody>
+                                </table>
                         </div>
-                    </div>
-                </div>
-                <div class="flex justify-center">
-                    <div class="join">
-                        <button class="join-item btn">«</button>
-                        <button class="join-item btn">Page 22</button>
-                        <button class="join-item btn">»</button>
                     </div>
                 </div>
             </div>
@@ -509,7 +602,6 @@
                             d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h6a2 2 0 012 2v1"
                         />
                     </svg>
-
                     Đăng xuất
                 </button>
             </li>
@@ -523,10 +615,11 @@
         <div class="mt-4 flex items-start gap-4">
             <div class="space-y-1">
                 <div class="font-semibold">
-                    Tên sinh viên:{selectedStudent?.fullName}
+                    Tên sinh viên: {selectedStudent?.fullName}
                 </div>
-                <div class="text-sm">MSSV:</div>
+                <div class="text-sm">MSSV: {selectedStudent?.studentCode}</div>
                 <div class="text-sm">Khoa: {selectedStudent?.faculty}</div>
+                <div class="text-sm">Vị trí: {selectedStudent?.position}</div>
                 <div class="text-sm">Đợt: {selectedStudent?.batch}</div>
                 <div class="text-sm">
                     Trạng thái: {selectedStudent?.status}
@@ -550,7 +643,7 @@
 
 <dialog class="modal" bind:this={modalTimeKeeping}>
     <div class="modal-box w-11/12 max-w-xl">
-        <h3 class="font-bold text-lg">Chấm công</h3>
+        <h3 class="font-bold text-lg">Chấm giờ</h3>
         <div class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
             <div class="form-control">
                 <label class="label" for="tk-date"
@@ -588,25 +681,16 @@
     <div class="modal-box w-11/12 max-w-xl">
         <h3 class="font-bold text-lg">Thêm tài khoản giám sát</h3>
         <div class="mt-4 grid grid-cols-1">
-            <label class="floating-label">
-                <span>Mã sinh viên</span>
-                <input
-                    type="text"
-                    placeholder="Mã sinh viên"
-                    class="input input-md w-full"
-                />
-            </label>
-            <!-- <div class="form-control">
-                <label class="label" for="ah-role"
-                    ><span class="label-text">Vai trò</span></label
-                >
-                <select id="ah-role" class="select select-bordered">
-                    <option selected>Trưởng đơn vị</option>
-                </select>
-            </div> -->
+            <StudentIdGroup
+                bind:studentIds={supervisorStudentIds}
+                label="mã sinh viên giám sát"
+                placeholder="mã sinh viên giám sát"
+            />
         </div>
         <div class="modal-action">
-            <button class="btn btn-primary">Tạo tài khoản</button>
+            <button class="btn btn-primary" disabled={!isBtnAddAccount}
+                >Tạo tài khoản</button
+            >
             <form method="dialog">
                 <button class="btn">Hủy</button>
             </form>

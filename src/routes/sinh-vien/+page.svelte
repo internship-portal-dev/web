@@ -1,9 +1,6 @@
 <script lang="ts">
-    import { APILogout } from "$lib";
+    import { APILogout, StudentIdGroup } from "$lib";
     let { data } = $props();
-    const Logout = async () => {
-        await APILogout();
-    };
 
     let studentIds = $state<string[]>([""]);
     let modalSeminar: HTMLDialogElement;
@@ -25,20 +22,7 @@
         });
     };
 
-    function handleInput(index: number, event: Event) {
-        const target = event.target as HTMLInputElement;
-        const value = target.value.replace(/\D/g, "");
-        studentIds[index] = value.slice(0, 9);
-        if (value.length === 9 && index === studentIds.length - 1) {
-            studentIds.push("");
-        }
-    }
-
-    function removeStudentId(index: number) {
-        if (studentIds.length > 1) {
-            studentIds.splice(index, 1);
-        }
-    }
+    const Logout = async () => await APILogout();
 </script>
 
 <div class="navbar bg-base-100 shadow-sm">
@@ -186,7 +170,11 @@
         <div class="card-body w-full">
             <div class="flex items-center justify-between w-full">
                 <h2 class="card-title">Lịch sử báo cáo/ seminar</h2>
-                <button class="btn btn-primary btn-sm" onclick={() => modalSeminar.showModal()}>Đăng ký seminar</button>
+                <button
+                    class="btn btn-primary btn-sm"
+                    onclick={() => modalSeminar.showModal()}
+                    >Đăng ký seminar</button
+                >
             </div>
             <div class="grid grid-cols-1 gap-4 w-full">
                 <div class="form-control w-full">
@@ -218,7 +206,7 @@
 <dialog id="my_modal_1" class="modal" bind:this={modalSeminar}>
     <div class="modal-box">
         <h3 class="text-lg font-bold">Thêm seminar</h3>
-        <div class="mt-2 space-y-2">
+        <div class="mt-2 space-y-4">
             <label class="floating-label w-full block">
                 <span>Tên seminar</span>
                 <input
@@ -235,50 +223,11 @@
                     required
                 />
             </div>
-            <div class="form-control">
-                <div class="label">
-                    <span class="label-text pb-2">Mã sinh viên nhóm</span>
-                </div>
-                <div class="space-y-2">
-                    {#each studentIds as id, index}
-                        <div class="flex gap-2">
-                            <input
-                                type="text"
-                                inputmode="numeric"
-                                placeholder="123456789"
-                                class="input input-bordered w-full"
-                                bind:value={studentIds[index]}
-                                oninput={(e) => handleInput(index, e)}
-                                maxlength="9"
-                                required
-                            />
-                            {#if studentIds.length > 1}
-                                <button
-                                    type="button"
-                                    class="btn btn-square btn-outline btn-error"
-                                    onclick={() => removeStudentId(index)}
-                                    aria-label="aa"
-                                >
-                                    <svg
-                                        xmlns="http://www.w3.org/2000/svg"
-                                        class="h-6 w-6"
-                                        fill="none"
-                                        viewBox="0 0 24 24"
-                                        stroke="currentColor"
-                                    >
-                                        <path
-                                            stroke-linecap="round"
-                                            stroke-linejoin="round"
-                                            stroke-width="2"
-                                            d="M6 18L18 6M6 6l12 12"
-                                        />
-                                    </svg>
-                                </button>
-                            {/if}
-                        </div>
-                    {/each}
-                </div>
-            </div>
+            <StudentIdGroup
+                bind:studentIds
+                label="mã sinh viên thành viên nhóm"
+                placeholder="mã sinh viên thành viên nhóm"
+            />
         </div>
 
         <div class="modal-action">

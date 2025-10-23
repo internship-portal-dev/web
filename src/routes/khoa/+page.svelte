@@ -22,9 +22,7 @@
     let selectedStatus = $state("all");
     let selectedFaculty = $state("all");
 
-    const Logout = async () => {
-        await APILogout();
-    };
+    const Logout = async () =>  await APILogout();
 
     const showModalInfo = (student: any) => {
         selectedStudent = student as Student;
@@ -368,7 +366,7 @@
                 type="radio"
                 name="my_tabs"
                 id="tab-intern"
-                class="peer hidden" checked
+                class="peer hidden" 
             />
             <div class="peer-checked:flex hidden flex-col p-4 gap-6">
                <div class="card bg-base-100 shadow">

@@ -2,14 +2,21 @@ import type { PageServerLoad } from "./$types";
 import { baseCallAPI } from "$lib";
 import type { BaseResponse } from "$lib";
 
-type Student = {
-  id: string;
+export type Student = {
   fullName: string;
+  studentCode: string;
+  class: string;
+  phoneNumber: string;
+  email: string;
+  idCard: string
+  isFirst: boolean
+  faculty: string;
+  departmend: string;
+  position: string;
   batch: string;
   hoursTotals: number;
   hoursThisMonth: number;
-  faculty: string;
-  status: string;
+  status: "active" | "paused" | "done";
 }
 
 type PageInfo = {
@@ -19,7 +26,7 @@ type PageInfo = {
   prevPage: boolean,
 }
 
-type Students = {
+type Response = {
   statusActive: number;
   statusPause: number;
   pageInfo: PageInfo,
@@ -40,189 +47,130 @@ type Students = {
 // }
 
 export const load: PageServerLoad = () => {
-  const Students: Students = {
-    statusActive: 10,
-    statusPause: 11,
-    pageInfo: 
-      {
-        nextCursor: "true",
-        prevCursor: "false",
-        nextPage: true,
-        prevPage: false
-      },
-    students: [
-      {
-        id: "SV001",
-        fullName: "Nguyễn Văn A",
-        batch: "2025-06",
-        hoursTotals: 120,
-        hoursThisMonth: 40,
-        faculty: "Công nghệ thông tin",
-        status: "active"
-      },
-      {
-        id: "SV002",
-        fullName: "Trần Thị B",
-        batch: "2025-06",
-        hoursTotals: 100,
-        hoursThisMonth: 35,
-        faculty: "K     ỹ thuật phần mềm",
-        status: "active"
-      },
-      {
-        id: "SV003",
-        fullName: "Lê Văn C",
-        batch: "2025-07",
-        hoursTotals: 80,
-        hoursThisMonth: 20,
-        faculty: "Hệ thống thông tin",
-        status: "paused"
-      }, {
-        id: "SV001",
-        fullName: "Nguyễn Văn A",
-        batch: "2025-06",
-        hoursTotals: 120,
-        hoursThisMonth: 40,
-        faculty: "Công nghệ thông tin",
-        status: "active"
-      },
-      {
-        id: "SV002",
-        fullName: "Trần Thị B",
-        batch: "2025-06",
-        hoursTotals: 100,
-        hoursThisMonth: 35,
-        faculty: "K     ỹ thuật phần mềm",
-        status: "active"
-      },
-      {
-        id: "SV001",
-        fullName: "Nguyễn Văn A",
-        batch: "2025-06",
-        hoursTotals: 120,
-        hoursThisMonth: 40,
-        faculty: "Công nghệ thông tin",
-        status: "active"
-      },
-      {
-        id: "SV002",
-        fullName: "Trần Thị B",
-        batch: "2025-06",
-        hoursTotals: 100,
-        hoursThisMonth: 35,
-        faculty: "K     ỹ thuật phần mềm",
-        status: "active"
-      },
-      {
-        id: "SV001",
-        fullName: "Nguyễn Văn A",
-        batch: "2025-06",
-        hoursTotals: 120,
-        hoursThisMonth: 40,
-        faculty: "Công nghệ thông tin",
-        status: "active"
-      },
-      {
-        id: "SV002",
-        fullName: "Trần Thị B",
-        batch: "2025-06",
-        hoursTotals: 100,
-        hoursThisMonth: 35,
-        faculty: "K     ỹ thuật phần mềm",
-        status: "active"
-      },
-      {
-        id: "SV001",
-        fullName: "Nguyễn Văn A",
-        batch: "2025-06",
-        hoursTotals: 120,
-        hoursThisMonth: 40,
-        faculty: "Công nghệ thông tin",
-        status: "active"
-      },
-      {
-        id: "SV002",
-        fullName: "Trần Thị B",
-        batch: "2025-06",
-        hoursTotals: 100,
-        hoursThisMonth: 35,
-        faculty: "K     ỹ thuật phần mềm",
-        status: "active"
-      },
-      {
-        id: "SV001",
-        fullName: "Nguyễn Văn A",
-        batch: "2025-06",
-        hoursTotals: 120,
-        hoursThisMonth: 40,
-        faculty: "Công nghệ thông tin",
-        status: "active"
-      },
-      {
-        id: "SV002",
-        fullName: "Trần Thị B",
-        batch: "2025-06",
-        hoursTotals: 100,
-        hoursThisMonth: 35,
-        faculty: "K     ỹ thuật phần mềm",
-        status: "active"
-      },
-      {
-        id: "SV001",
-        fullName: "Nguyễn Văn A",
-        batch: "2025-06",
-        hoursTotals: 120,
-        hoursThisMonth: 40,
-        faculty: "Công nghệ thông tin",
-        status: "active"
-      },
-      {
-        id: "SV002",
-        fullName: "Trần Thị B",
-        batch: "2025-06",
-        hoursTotals: 100,
-        hoursThisMonth: 35,
-        faculty: "K     ỹ thuật phần mềm",
-        status: "active"
-      },
-      {
-        id: "SV001",
-        fullName: "Nguyễn Văn A",
-        batch: "2025-06",
-        hoursTotals: 120,
-        hoursThisMonth: 40,
-        faculty: "Công nghệ thông tin",
-        status: "active"
-      },
-      {
-        id: "SV002",
-        fullName: "Trần Thị B",
-        batch: "2025-06",
-        hoursTotals: 100,
-        hoursThisMonth: 35,
-        faculty: "K     ỹ thuật phần mềm",
-        status: "active"
-      }, {
-        id: "SV001",
-        fullName: "Nguyễn Văn A",
-        batch: "2025-06",
-        hoursTotals: 120,
-        hoursThisMonth: 40,
-        faculty: "Công nghệ thông tin",
-        status: "active"
-      },
-      {
-        id: "SV002",
-        fullName: "Trần Thị B",
-        batch: "2025-06",
-        hoursTotals: 100,
-        hoursThisMonth: 35,
-        faculty: "K     ỹ thuật phần mềm",
-        status: "active"
-      }
-    ]
-  };
+  const mockData: Response = {
+  "statusActive": 7,
+  "statusPause": 3,
+  "pageInfo": {
+    "nextCursor": "cursor_2",
+    "prevCursor": null,
+    "nextPage": true,
+    "prevPage": false
+  },
+  "students": [
+    {
+      "fullName": "Nguyễn Văn A",
+      "studentCode": "SV001",
+      "class": "CTK44",
+      "phoneNumber": "0901234567",
+      "email": "vana@example.com",
+      "idCard": "012345678901",
+      "isFirst": true,
+      "faculty": "Công nghệ thông tin",
+      "departmend": "Khoa học máy tính",
+      "position": "Thực tập Frontend",
+      "batch": "2025-06",
+      "hoursTotals": 160,
+      "hoursThisMonth": 80,
+      "status": "active"
+    },
+    {
+      "fullName": "Trần Thị B",
+      "studentCode": "SV002",
+      "class": "DTK42",
+      "phoneNumber": "0912345678",
+      "email": "thib@example.com",
+      "idCard": "023456789012",
+      "isFirst": false,
+      "faculty": "Điện - Điện tử",
+      "departmend": "Tự động hóa",
+      "position": "Thực tập Điện tử",
+      "batch": "2025-03",
+      "hoursTotals": 120,
+      "hoursThisMonth": 60,
+      "status": "paused"
+    },
+    {
+      "fullName": "Phạm Minh C",
+      "studentCode": "SV003",
+      "class": "QTKD45",
+      "phoneNumber": "0923456789",
+      "email": "minhc@example.com",
+      "idCard": "034567890123",
+      "isFirst": true,
+      "faculty": "Kinh tế",
+      "departmend": "Quản trị kinh doanh",
+      "position": "Thực tập Kinh doanh",
+      "batch": "2025-09",
+      "hoursTotals": 200,
+      "hoursThisMonth": 100,
+      "status": "active"
+    },
+    {
+      "fullName": "Lê Văn D",
+      "studentCode": "SV004",
+      "class": "CK46",
+      "phoneNumber": "0934567890",
+      "email": "vand@example.com",
+      "idCard": "045678901234",
+      "isFirst": false,
+      "faculty": "Cơ khí",
+      "departmend": "Cơ điện tử",
+      "position": "Thực tập Cơ khí",
+      "batch": "2025-12",
+      "hoursTotals": 180,
+      "hoursThisMonth": 90,
+      "status": "done"
+    },
+    {
+      "fullName": "Nguyễn Thị E",
+      "studentCode": "SV005",
+      "class": "NN47",
+      "phoneNumber": "0945678901",
+      "email": "thie@example.com",
+      "idCard": "056789012345",
+      "isFirst": true,
+      "faculty": "Ngoại ngữ",
+      "departmend": "Tiếng Anh",
+      "position": "Thực tập Biên phiên dịch",
+      "batch": "2026-01",
+      "hoursTotals": 140,
+      "hoursThisMonth": 70,
+      "status": "active"
+    },
+    {
+      "fullName": "Võ Đức F",
+      "studentCode": "SV006",
+      "class": "XH48",
+      "phoneNumber": "0956789012",
+      "email": "ducf@example.com",
+      "idCard": "067890123456",
+      "isFirst": false,
+      "faculty": "Khoa học xã hội",
+      "departmend": "Tâm lý học",
+      "position": "Thực tập Tư vấn tâm lý",
+      "batch": "2025-10",
+      "hoursTotals": 130,
+      "hoursThisMonth": 60,
+      "status": "paused"
+    },
+    {
+      "fullName": "Hoàng Gia G",
+      "studentCode": "SV007",
+      "class": "CNTT49",
+      "phoneNumber": "0967890123",
+      "email": "giag@example.com",
+      "idCard": "078901234567",
+      "isFirst": true,
+      "faculty": "Công nghệ thông tin",
+      "departmend": "Kỹ thuật phần mềm",
+      "position": "Thực tập Backend",
+      "batch": "2025-08",
+      "hoursTotals": 190,
+      "hoursThisMonth": 95,
+      "status": "active"
+    }
+  ]
+}
 
-
-  return Students;
+  return mockData;
 }

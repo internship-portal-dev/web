@@ -12,10 +12,8 @@
 	let className = $state("");
 	let phoneNumber = $state("");
 	let email = $state("");
-	let citizenId = $state("");
-	let registrationTurn = $state<"first_time" | "already_interned" | null>(
-		null,
-	);
+	let idCard = $state("");
+	let isFirst = $state<boolean | null>(null);
 
 	const zaloLinks = env.PUBLIC_VITE_GROUP_ZALO_LIST.split(",").map((o) =>
 		o.trim(),
@@ -50,8 +48,8 @@
 			className.trim() !== "" &&
 			phoneNumber.trim() !== "" &&
 			email.trim() !== "" &&
-			citizenId.trim() !== "" &&
-			registrationTurn !== null &&
+			idCard.trim() !== "" &&
+			isFirst !== null &&
 			selectedFacultyId !== null &&
 			selectedDepartmentId !== null &&
 			selectedPositionId !== null,
@@ -201,7 +199,7 @@
 					<label class="floating-label block">
 						<span class="text-primary">Căn cước công dân</span>
 						<input
-							bind:value={citizenId}
+							bind:value={idCard}
 							type="text"
 							placeholder="Căn cước công dân"
 							class="input input-md focus:input-primary w-full border-0 border-b-2 rounded-none outline-none bg-transparent shadow-none focus:outline-none focus:ring-0 focus:shadow-none"
@@ -220,8 +218,8 @@
 									type="radio"
 									name="radio-4"
 									class="radio radio-primary"
-									bind:group={registrationTurn}
-									value="first_time"
+									bind:group={isFirst}
+									value={true}
 								/>
 								<span>Lần đầu tiên</span>
 							</label>
@@ -232,8 +230,8 @@
 									type="radio"
 									name="radio-4"
 									class="radio radio-primary"
-									bind:group={registrationTurn}
-									value="already_interned"
+									bind:group={isFirst}
+									value={false}
 								/>
 								<span>Đã thực tập trước đó</span>
 							</label>

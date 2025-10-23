@@ -3,12 +3,13 @@ import https from 'https';
 import { apiErrorMessStore, AT } from "$lib";
 import { get } from 'svelte/store';
 import { invalidateAll } from "$app/navigation";
+import { env } from "$env/dynamic/public";
 
 const isServer = typeof window === 'undefined';
 let invalidationPromise: Promise<void> | null = null;
 
 export const baseCallAPI = axios.create({
-  baseURL: 'https://localhost:7170/api/',
+  baseURL: env.PUBLIC_VITE_BASE_URL_API,
   headers: { "Content-Type": "application/json" },
   withCredentials: true,
   ...(isServer && {
