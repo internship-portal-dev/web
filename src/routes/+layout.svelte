@@ -1,6 +1,6 @@
 <script lang="ts">
     import "../app.css";
-    import { AT,ModalErrorAPI } from "$lib";
+    import { AT,ModalErrorAPI, ModalComfirm, Loading } from "$lib";
     import { goto } from "$app/navigation";
     import { onMount } from "svelte";
 
@@ -14,3 +14,5 @@
 {@render children()}
 
 <ModalErrorAPI />
+<ModalComfirm />
+<Loading/>

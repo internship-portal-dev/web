@@ -5,7 +5,6 @@
 
     let { data } = $props();
 
-    let modalInfo: HTMLDialogElement;
     let modalTimeKeeping: HTMLDialogElement;
     let modalAddAccount: HTMLDialogElement;
     let modalAddItern: HTMLDialogElement;
@@ -17,8 +16,25 @@
 
     let selectedStudent = $state<Student | null>(null);
     let supervisorStudentIds = $state<string[]>([""]);
-
+    
     let newInterns = $state<NewIntern[]>([]);
+    let selectedNewInternIds = $state<string[]>([]);
+
+    function selectNewIntern(code: string) {
+        if (selectedNewInternIds.includes(code)) {
+            selectedNewInternIds = selectedNewInternIds.filter((c) => c !== code);
+        } else {
+            selectedNewInternIds = [...selectedNewInternIds, code];
+        }
+    }
+
+    function selectAllNewInterns() {
+        if (selectedNewInternIds.length === newInterns.length) {
+            selectedNewInternIds = [];
+        } else {
+            selectedNewInternIds = newInterns.map((n) => n.studentCode);
+        }
+    }
 
     const filteredInterns = $derived.by(() => {
         return data.students.filter((i) => {
@@ -41,11 +57,6 @@
         });
     });
 
-    const showModalInfo = (student: Student) => {
-        selectedStudent = student;
-        modalInfo.showModal();
-    };
-
     const showModalTimeKeeping = (student: Student) => {
         selectedStudent = student;
         modalTimeKeeping.showModal();
@@ -55,7 +66,11 @@
 
     const Logout = async () =>  await APILogout();
 
-    const TiepNhan = async () => newInterns = await APITiepNhan()
+    const TiepNhan = async () => newInterns = await APITiepNhan();
+
+    $effect(() => {
+        console.log('Selected IDs changed:', selectedNewInternIds);
+    });
 </script>
 
 <div class="drawer lg:drawer-open">
@@ -73,7 +88,7 @@
                 <div class="flex items-center justify-between lg:hidden">
                     <h2 class="text-base font-semibold">Tổng quan</h2>
                     <label
-                        for="my-drawer"
+                        for="donvi-drawer"
                         class="btn btn-ghost btn-sm"
                         aria-label="Mở tab"
                     >
@@ -220,7 +235,7 @@
                                             <td>{i.idCard}</td>
                                             <td>{i.isFirst}</td>
                                             <td>{i.faculty}</td>
-                                            <td>{i.departmend}</td>
+                                            <td>{i.department}</td>
                                             <td>{i.position}</td>
                                             <td>
                                                 <div
@@ -242,11 +257,7 @@
                                                     >
                                                         <button
                                                             class="btn btn-outline btn-xs"
-                                                            onclick={() =>
-                                                                showModalInfo(
-                                                                    i,
-                                                                )}
-                                                            aria-label="Xem"
+                                                            aria-label="hoàn thành sớm"
                                                         >
                                                             <svg
                                                                 xmlns="http://www.w3.org/2000/svg"
@@ -323,7 +334,7 @@
                 <div class="flex items-center justify-between lg:hidden">
                     <h2 class="text-base font-semibold">Tác vụ</h2>
                     <label
-                        for="my-drawer"
+                        for="donvi-drawer"
                         class="btn btn-ghost btn-sm"
                         aria-label="Mở tab"
                     >
@@ -435,71 +446,88 @@
                 name="my_tabs"
                 id="tab-intern"
                 class="peer hidden"
-                onclick={TiepNhan}
+                onclick={TiepNhan} checked
             />
             <div class="peer-checked:flex hidden flex-col p-4 gap-6">
+                <div class="flex items-center justify-between lg:hidden">
+                    <h2 class="text-base font-semibold">Tiếp nhận</h2>
+                    <label
+                        for="donvi-drawer"
+                        class="btn btn-ghost btn-sm"
+                        aria-label="Mở tab"
+                    >
+                        <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke-width="1.5"
+                            stroke="currentColor"
+                            class="w-5 h-5"
+                        >
+                            <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"
+                            />
+                        </svg>
+                    </label>
+                </div>
                 <div class="card bg-base-100 shadow">
                     <div class="card-body">
                         <div class="flex items-center justify-between w-full">
                             <div class="flex items-center gap-2">
-                                <button class="btn btn-outline"
-                                    >Tiếp nhận tất cả</button
-                                >
-                                <button class="btn btn-primary">Lưu</button>
+                                <button class="btn btn-primary">Tiếp nhận</button>
+                                <button class="btn btn-error">Từ chối</button>
+                            </div>
+                            <div class="flex items-center">
+                                    <div class="badge badge-primary">Đã chọn {selectedNewInternIds.length}</div>
                             </div>
                         </div>
+                        
 
                         <div class="overflow-x-auto mt-4">
                                 <table class="table">
                                     <thead>
                                         <tr>
+                                            <th class="w-8">
+                                                <input
+                                                    type="checkbox"
+                                                    class="checkbox"
+                                                    checked={selectedNewInternIds.length === newInterns.length && newInterns.length > 0}
+                                                    onchange={selectAllNewInterns}
+                                                    aria-label="Chọn tất cả"
+                                                />
+                                            </th>
                                             <th>Sinh viên</th>
                                             <th>Khoa</th>
                                             <th>Đơn vị</th>
                                             <th>Vị trí</th>
-                                            <th class="text-right">Hành động</th
-                                            >
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        {#each newInterns as p }
+                                        {#each newInterns as p (p.studentCode)}
                                             <tr>
-                                            <td>
-                                                <div
-                                                    class="flex items-center gap-3"
-                                                >
-                                                    <div>
-                                                        <div
-                                                            class="font-medium"
-                                                        >
-                                                            {p.fullName}
-                                                        </div>
-                                                        <div
-                                                            class="text-sm opacity-70"
-                                                        >
-                                                            {p.studentCode}
+                                                <td>
+                                                    <input
+                                                        type="checkbox"
+                                                        class="checkbox"
+                                                        checked={selectedNewInternIds.includes(p.studentCode)}
+                                                        onchange={() => selectNewIntern(p.studentCode)}
+                                                        aria-label={`Chọn ${p.fullName}`}
+                                                    />
+                                                </td>
+                                                <td>
+                                                    <div class="flex items-center gap-3">
+                                                        <div>
+                                                            <div class="font-medium">{p.fullName}</div>
+                                                            <div class="text-sm opacity-70">{p.studentCode}</div>
                                                         </div>
                                                     </div>
-                                                </div>
-                                            </td>
-                                            <td>{p.faculty}</td>
-                                            <td>{p.department}</td>
-                                            <td>{p.position}</td>
-                                            <td>
-                                                <div
-                                                    class="flex justify-end gap-2"
-                                                >
-                                                    <button
-                                                        class="btn btn-primary btn-xs"
-                                                        >Tiếp nhận</button
-                                                    >
-                                                    <button
-                                                        class="btn btn-error btn-xs"
-                                                        >Từ chối</button
-                                                    >
-                                                </div>
-                                            </td>
-                                        </tr>
+                                                </td>
+                                                <td>{p.faculty}</td>
+                                                <td>{p.department}</td>
+                                                <td>{p.position}</td>
+                                            </tr>
                                         {/each}
                                     </tbody>
                                 </table>
@@ -511,7 +539,7 @@
     </div>
 
     <div class="drawer-side">
-        <label for="my-drawer" aria-label="close sidebar" class="drawer-overlay"
+        <label for="donvi-drawer" aria-label="close sidebar" class="drawer-overlay"
         ></label>
         <ul
             class="menu bg-base-200 text-base-content min-h-full w-80 p-4 h-full flex flex-col"
@@ -608,38 +636,6 @@
         </ul>
     </div>
 </div>
-
-<dialog class="modal" bind:this={modalInfo}>
-    <div class="modal-box w-11/12 max-w-2xl">
-        <h3 class="font-bold text-lg">Thông tin thực tập sinh</h3>
-        <div class="mt-4 flex items-start gap-4">
-            <div class="space-y-1">
-                <div class="font-semibold">
-                    Tên sinh viên: {selectedStudent?.fullName}
-                </div>
-                <div class="text-sm">MSSV: {selectedStudent?.studentCode}</div>
-                <div class="text-sm">Khoa: {selectedStudent?.faculty}</div>
-                <div class="text-sm">Vị trí: {selectedStudent?.position}</div>
-                <div class="text-sm">Đợt: {selectedStudent?.batch}</div>
-                <div class="text-sm">
-                    Trạng thái: {selectedStudent?.status}
-                </div>
-                <div class="text-sm">
-                    Tháng này: {selectedStudent?.hoursThisMonth}
-                    <div class="text-sm">
-                        Tổng: {selectedStudent?.hoursTotals}
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="modal-action">
-            <button class="btn btn-outline">Đánh dấu hoàn thành sớm</button>
-            <form method="dialog">
-                <button class="btn">Đóng</button>
-            </form>
-        </div>
-    </div>
-</dialog>
 
 <dialog class="modal" bind:this={modalTimeKeeping}>
     <div class="modal-box w-11/12 max-w-xl">

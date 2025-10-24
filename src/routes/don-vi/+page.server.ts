@@ -11,7 +11,7 @@ export type Student = {
   idCard: string
   isFirst: boolean
   faculty: string;
-  departmend: string;
+  department: string;
   position: string;
   batch: string;
   hoursTotals: number;
@@ -66,7 +66,7 @@ export const load: PageServerLoad = () => {
       "idCard": "012345678901",
       "isFirst": true,
       "faculty": "Công nghệ thông tin",
-      "departmend": "Khoa học máy tính",
+      "department": "Khoa học máy tính",
       "position": "Thực tập Frontend",
       "batch": "2025-06",
       "hoursTotals": 160,
@@ -82,7 +82,7 @@ export const load: PageServerLoad = () => {
       "idCard": "023456789012",
       "isFirst": false,
       "faculty": "Điện - Điện tử",
-      "departmend": "Tự động hóa",
+      "department": "Tự động hóa",
       "position": "Thực tập Điện tử",
       "batch": "2025-03",
       "hoursTotals": 120,
@@ -98,7 +98,7 @@ export const load: PageServerLoad = () => {
       "idCard": "034567890123",
       "isFirst": true,
       "faculty": "Kinh tế",
-      "departmend": "Quản trị kinh doanh",
+      "department": "Quản trị kinh doanh",
       "position": "Thực tập Kinh doanh",
       "batch": "2025-09",
       "hoursTotals": 200,
@@ -114,7 +114,7 @@ export const load: PageServerLoad = () => {
       "idCard": "045678901234",
       "isFirst": false,
       "faculty": "Cơ khí",
-      "departmend": "Cơ điện tử",
+      "department": "Cơ điện tử",
       "position": "Thực tập Cơ khí",
       "batch": "2025-12",
       "hoursTotals": 180,
@@ -130,7 +130,7 @@ export const load: PageServerLoad = () => {
       "idCard": "056789012345",
       "isFirst": true,
       "faculty": "Ngoại ngữ",
-      "departmend": "Tiếng Anh",
+      "department": "Tiếng Anh",
       "position": "Thực tập Biên phiên dịch",
       "batch": "2026-01",
       "hoursTotals": 140,
@@ -146,7 +146,7 @@ export const load: PageServerLoad = () => {
       "idCard": "067890123456",
       "isFirst": false,
       "faculty": "Khoa học xã hội",
-      "departmend": "Tâm lý học",
+      "department": "Tâm lý học",
       "position": "Thực tập Tư vấn tâm lý",
       "batch": "2025-10",
       "hoursTotals": 130,
@@ -162,7 +162,7 @@ export const load: PageServerLoad = () => {
       "idCard": "078901234567",
       "isFirst": true,
       "faculty": "Công nghệ thông tin",
-      "departmend": "Kỹ thuật phần mềm",
+      "department": "Kỹ thuật phần mềm",
       "position": "Thực tập Backend",
       "batch": "2025-08",
       "hoursTotals": 190,

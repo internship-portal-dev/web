@@ -1,6 +1,6 @@
 import axios from 'axios';
 import https from 'https';
-import { apiErrorMessStore, AT } from "$lib";
+import { apiErrorMessStore, AT, isLoading } from "$lib";
 import { get } from 'svelte/store';
 import { invalidateAll } from "$app/navigation";
 import { env } from "$env/dynamic/public";
@@ -21,6 +21,7 @@ export const baseCallAPI = axios.create({
 
 baseCallAPI.interceptors.request.use(
   (request) => {
+    if (!isServer) isLoading.set(true);
     const token = get(AT);
     if (token) {
       request.headers.Authorization = `Bearer ${token}`;
@@ -34,9 +35,11 @@ baseCallAPI.interceptors.request.use(
 
 baseCallAPI.interceptors.response.use(
   (response) => {
+    if (!isServer) isLoading.set(false);
     return response;
   },
   async (error) => {
+    if (!isServer) isLoading.set(false);
     if (!isServer && error?.response?.status === 401 && error?.config) {
       const originalRequest = error.config as any;
       if (!originalRequest._retry) {

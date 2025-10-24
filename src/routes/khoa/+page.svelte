@@ -22,12 +22,7 @@
     let selectedStatus = $state("all");
     let selectedFaculty = $state("all");
 
-    const Logout = async () =>  await APILogout();
-
-    const showModalInfo = (student: any) => {
-        selectedStudent = student as Student;
-        modalInfo.showModal();
-    };
+    const Logout = async () => await APILogout();
 
     const filteredInterns = $derived.by(() => {
         return data.students.filter((i) => {
@@ -35,7 +30,9 @@
                 i.fullName
                     .toLowerCase()
                     .includes(keywordSearch.toLowerCase()) ||
-                i.id.toLowerCase().includes(keywordSearch.toLowerCase());
+                i.studentCode
+                    .toLowerCase()
+                    .includes(keywordSearch.toLowerCase());
 
             const matchdepartment =
                 selecteddepartment === "all" ||
@@ -228,13 +225,17 @@
                             <table class="table">
                                 <thead>
                                     <tr>
-                                        <th>Sinh viên</th>
+                                        <th>Tên</th>
                                         <th>MSSV</th>
+                                        <th>Lớp</th>
+                                        <th>Số điện thoại</th>
+                                        <th>Email</th>
+                                        <th>CCCD</th>
+                                        <th>Lần đầu</th>
                                         <th>Khoa</th>
                                         <th>Đơn vị</th>
-                                        <th>Tổng giờ</th>
+                                        <th>Vị trí</th>
                                         <th>Trạng thái</th>
-                                        <th class="text-right">Hành động</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -244,16 +245,6 @@
                                                 <div
                                                     class="flex items-center gap-3"
                                                 >
-                                                    <div class="avatar">
-                                                        <div
-                                                            class="mask mask-squircle w-12 h-12"
-                                                        >
-                                                            <img
-                                                                src={p.avatar}
-                                                                alt="sinh viên"
-                                                            />
-                                                        </div>
-                                                    </div>
                                                     <div>
                                                         <div
                                                             class="font-medium"
@@ -268,10 +259,15 @@
                                                     </div>
                                                 </div>
                                             </td>
-                                            <td>{p.id}</td>
+                                            <td>{p.studentCode}</td>
+                                            <td>{p.class}</td>
+                                            <td>{p.phoneNumber}</td>
+                                            <td>{p.email}</td>
+                                            <td>{p.idCard}</td>
+                                            <td>{p.isFirst}</td>
                                             <td>{p.faculty}</td>
                                             <td>{p.department}</td>
-                                            <td>{p.hoursTotals}</td>
+                                            <td>{p.position}</td>
                                             <td>
                                                 {#if p.status === "active"}
                                                     <div
@@ -286,18 +282,6 @@
                                                         Đã ngừng
                                                     </div>
                                                 {/if}
-                                            </td>
-                                            <td>
-                                                <div
-                                                    class="flex justify-end gap-2"
-                                                >
-                                                    <button
-                                                        class="btn btn-outline btn-xs"
-                                                        onclick={() =>
-                                                            showModalInfo(p)}
-                                                        >Xem</button
-                                                    >
-                                                </div>
                                             </td>
                                         </tr>
                                     {/each}
@@ -354,7 +338,8 @@
                                 >Xuất báo cáo toàn khoa</button
                             >
                             <button class="btn btn-outline"
-                                >Xuất danh sách theo đơn vị</button>
+                                >Xuất danh sách theo đơn vị</button
+                            >
                         </div>
                     </div>
                 </div>
@@ -366,10 +351,10 @@
                 type="radio"
                 name="my_tabs"
                 id="tab-intern"
-                class="peer hidden" 
+                class="peer hidden"
             />
             <div class="peer-checked:flex hidden flex-col p-4 gap-6">
-               <div class="card bg-base-100 shadow">
+                <div class="card bg-base-100 shadow">
                     <div class="card-body">
                         <div class="flex items-center justify-between w-full">
                             <div class="flex items-center gap-2">
@@ -399,16 +384,6 @@
                                                 <div
                                                     class="flex items-center gap-3"
                                                 >
-                                                    <div class="avatar">
-                                                        <div
-                                                            class="mask mask-squircle w-12 h-12"
-                                                        >
-                                                            <img
-                                                                src={p.avatar}
-                                                                alt="sinh viên"
-                                                            />
-                                                        </div>
-                                                    </div>
                                                     <div>
                                                         <div
                                                             class="font-medium"
@@ -423,7 +398,7 @@
                                                     </div>
                                                 </div>
                                             </td>
-                                            <td>{p.id}</td>
+                                            <td>{p.studentCode}</td>
                                             <td>{p.faculty}</td>
                                             <td>{p.department}</td>
                                             <td
@@ -431,18 +406,6 @@
                                                     ? p.batch.slice(0, 4)
                                                     : ""}</td
                                             >
-                                            <td>
-                                                <div
-                                                    class="flex justify-end gap-2"
-                                                >
-                                                    <button
-                                                        class="btn btn-outline btn-xs"
-                                                        onclick={() =>
-                                                            showModalInfo(p)}
-                                                        >Xem</button
-                                                    >
-                                                </div>
-                                            </td>
                                         </tr>
                                     {/each}
                                 </tbody>
@@ -495,19 +458,19 @@
                     class="flex items-center gap-3 p-3 rounded-lg hover:bg-base-300 cursor-pointer"
                 >
                     <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            stroke-width="1.5"
-                            stroke="currentColor"
-                            class="w-5 h-5"
-                        >
-                            <path
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"
-                            />
-                        </svg>
+                        xmlns="http://www.w3.org/2000/svg"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke-width="1.5"
+                        stroke="currentColor"
+                        class="w-5 h-5"
+                    >
+                        <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"
+                        />
+                    </svg>
                     Tác vụ
                 </label>
             </li>
@@ -562,51 +525,3 @@
     </div>
 </div>
 
-<dialog class="modal" bind:this={modalInfo}>
-    <div class="modal-box w-11/12 max-w-2xl">
-        <h3 class="font-bold text-lg">Thông tin thực tập sinh</h3>
-        {#if selectedStudent}
-            <div class="mt-4 flex items-start gap-4">
-                <div class="avatar">
-                    <div class="w-20 rounded-full">
-                        <img src={selectedStudent.avatar} alt="sinh viên" />
-                    </div>
-                </div>
-                <div class="space-y-1">
-                    <div class="font-semibold">{selectedStudent.fullName}</div>
-                    <div class="text-sm">
-                        MSSV: {selectedStudent.id}
-                    </div>
-                    <div class="text-sm">
-                        Khoa: {selectedStudent.faculty}
-                    </div>
-                    <div class="text-sm opacity-70">
-                        Đợt: {selectedStudent.batch}
-                    </div>
-                    <div class="text-sm opacity-70">
-                        Đơn vị: {selectedStudent.department}
-                    </div>
-                    <div class="text-sm">
-                        Trạng thái:
-                        {#if selectedStudent.status === "active"}
-                            <span class="badge badge-success"
-                                >Đang thực tập</span
-                            >
-                        {:else}
-                            <span class="badge badge-warning">Đã ngừng</span>
-                        {/if}
-                    </div>
-                    <div class="text-sm">
-                        Tháng này: <b>{selectedStudent.hoursThisMonth}h</b> •
-                        Tổng: <b>{selectedStudent.hoursTotals}h</b>
-                    </div>
-                </div>
-            </div>
-        {/if}
-        <div class="modal-action">
-            <form method="dialog">
-                <button class="btn">Đóng</button>
-            </form>
-        </div>
-    </div>
-</dialog>

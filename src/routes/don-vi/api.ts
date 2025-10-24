@@ -50,3 +50,12 @@ export async function APITiepNhan() : Promise<NewIntern[]> {
     ]
     return Promise.resolve(mockData)
 }
+
+export async function approveIntern(ids: string[]): Promise<{ success: boolean; message?: string }> {
+    // TODO: replace with real API call, e.g. baseCallAPI.post('/intern/approve', { ids })
+    // For now we mock the behavior and log the ids so the UI can be developed against it.
+    console.log('approveIntern called with ids:', ids);
+    // simulate success
+    return Promise.resolve({ success: true });
+}
+
