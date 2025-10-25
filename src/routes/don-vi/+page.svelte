@@ -67,10 +67,6 @@
     const Logout = async () =>  await APILogout();
 
     const TiepNhan = async () => newInterns = await APITiepNhan();
-
-    $effect(() => {
-        console.log('Selected IDs changed:', selectedNewInternIds);
-    });
 </script>
 
 <div class="drawer lg:drawer-open">

@@ -6,13 +6,15 @@
 
     let {data} = $props();
 
-    let studentID = $state("");
+    let accountCode = $state("");
     let pass = $state("");
     let loginResponse = $state<BaseResponse | null> (null)
     
+    let isFormValid = $derived(accountCode.trim() !== "" && pass.trim() !== "");
+    
     const apiLogin = async () => {
         try {
-            const response = await baseCallAPI.post<BaseResponse>("/Login", {studentID,pass});
+            const response = await baseCallAPI.post<BaseResponse>("auth/login", {accountCode,pass});
             if (response.data.success) {
                 await invalidateAll();
             }
@@ -31,7 +33,7 @@
                 type="text"
                 placeholder="Tên đăng nhập"
                 class="input input-md w-full"
-                bind:value={studentID}
+                bind:value={accountCode}
             />
         </label>
         <label class="floating-label w-full">
@@ -43,6 +45,6 @@
                 bind:value={pass}
             />
         </label>
-        <button class="btn btn-primary" onclick={apiLogin}>Đăng nhập</button>
+            <button class="btn btn-primary" disabled={!isFormValid} onclick={apiLogin}>Đăng nhập</button>
     </div>
 </div>

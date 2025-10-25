@@ -42,7 +42,7 @@
             <div class="stat">
                 <div class="stat-title">Tổng giờ đã thực tập</div>
                 <div class="stat-value">{data.hoursTotals}</div>
-                <div class="stat-desc">còn {700 - data.hoursTotals} giờ</div>
+                <div class="stat-desc">còn {Math.max(0, 700 - (data.hoursTotals || 0))} giờ</div>
             </div>
             <div class="stat">
                 <div class="stat-title">Tháng này</div>
@@ -69,7 +69,7 @@
                     max="700"
                 ></progress>
                 <div class="text-xs text-base-content/60">
-                    Hoàn thành: {((data.hoursTotals / 700) * 100).toFixed(1)}%
+                    Hoàn thành: {(( (data.hoursTotals || 0) / 700) * 100).toFixed(1)}%
                 </div>
             </div>
         </div>
@@ -85,10 +85,10 @@
                             {data.advisor?.fullName}
                         </div>
                         <div class="text-sm text-base-content/70">
-                            {data.advisor.faculty}
+                            {data.advisor?.faculty}
                         </div>
                         <div class="text-sm text-base-content/70">
-                            {data.advisor.phoneNumber}
+                            {data.advisor?.phoneNumber}
                         </div>
                     </div>
                 </div>
@@ -121,7 +121,8 @@
                 <div class="flex items-center justify-between">
                     <h2 class="card-title">Tổng số giờ theo tháng/năm</h2>
                 </div>
-                <div class="overflow-x-auto">
+                {#if data.monthlySummary}   
+                    <div class="overflow-x-auto">
                     <table class="table">
                         <thead>
                             <tr>
@@ -139,12 +140,14 @@
                         </tbody>
                     </table>
                 </div>
+                {/if}
             </div>
         </div>
         <div class="card bg-base-100 shadow">
             <div class="card-body">
                 <h2 class="card-title">Phân bổ theo ngày (tuần gần nhất)</h2>
-                <div class="overflow-x-auto">
+               {#if data.timesheet}
+                 <div class="overflow-x-auto">
                     <table class="table">
                         <thead>
                             <tr>
@@ -162,6 +165,7 @@
                         </tbody>
                     </table>
                 </div>
+               {/if}
             </div>
         </div>
     </div>

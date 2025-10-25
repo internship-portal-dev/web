@@ -14,5 +14,4 @@
 {@render children()}
 
 <ModalErrorAPI />
-<ModalComfirm />
 <Loading/>

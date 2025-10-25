@@ -2,7 +2,8 @@
    import {isLoading} from "$lib"
 </script>
 
-<div class="fixed inset-0 flex items-center justify-center z-50" hidden={!$isLoading}>
+{#if $isLoading}
+  <div class="fixed inset-0 flex items-center justify-center z-50">
   <div class="flex gap-4">
     <span class="loading loading-spinner text-primary"></span>
     <span class="loading loading-spinner text-secondary"></span>
@@ -14,3 +15,4 @@
     <span class="loading loading-spinner text-error"></span>
   </div>
 </div>
+{/if}

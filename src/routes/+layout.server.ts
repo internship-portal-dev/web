@@ -7,14 +7,14 @@ type GetTokenResponse = BaseResponse<GetTokenData>
 
 export const load: LayoutServerLoad = async ({ cookies }) => {
     const rfCookie = cookies.get("mjdwuw");
-    if (!rfCookie) {
-        return { login: false }
-    }
+    
+    if (!rfCookie) return { login: false }
     else {
         try {
             const response = await baseCallAPI.post<GetTokenResponse>(
-                "/GetToken/GetToken", {},
+                "auth/get-token", {},
                 { headers: { Cookie: `mjdwuw=${rfCookie}` } });
+            
             if (response.data.success && response.data.data) {
                 const cookieHeader = response.headers['set-cookie'];
                 if (cookieHeader) {
@@ -37,6 +37,7 @@ export const load: LayoutServerLoad = async ({ cookies }) => {
                 const role = payload?.role        
                 return { login: true, at: response.data.data.at, role: role };
             } else { 
+                // cookies.delete('mjdwuw', { path: '/' });
                 return { login: false };
             }
         } catch (error) {
