@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { APILogout } from "$lib";
+    import { Logout } from "$lib";
 
     type Student = {
         id: string;
@@ -22,7 +22,7 @@
     let selectedStatus = $state("all");
     let selectedFaculty = $state("all");
 
-    const Logout = async () => await APILogout();
+    const APILogout = async () => await Logout();
 
     const filteredInterns = $derived.by(() => {
         return data.students.filter((i) => {
@@ -500,7 +500,7 @@
                 <button
                     type="button"
                     class="flex items-center gap-3 p-3 rounded-lg hover:bg-red-100 text-red-600 hover:text-red-700"
-                    onclick={Logout}
+                    onclick={APILogout}
                 >
                     <svg
                         xmlns="http://www.w3.org/2000/svg"

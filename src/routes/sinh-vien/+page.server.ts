@@ -2,6 +2,7 @@ import type { PageServerLoad } from "./$types";
 import { baseCallAPI } from "$lib";
 import type { BaseResponse } from "$lib";
 
+
 type Lecturer = {
   fullName: string;
   faculty: string;
@@ -14,7 +15,7 @@ type Daily = {
 }
 
 type Monthly = {
-  month: Date;
+  month: string;
   hours: number
 }
 
@@ -34,11 +35,12 @@ type Intern = {
   project: string,
   status: string;
   sizeTeam: number;
-  timesheet: Daily[];
+  timeSheet: Daily[];
   monthlySummary: Monthly[];
   report: Report[];
   advisor: Lecturer;
 }
+
 
 export const load: PageServerLoad = async ({parent}) => {
     const layoutData = await parent();
@@ -46,12 +48,7 @@ export const load: PageServerLoad = async ({parent}) => {
     const response = await baseCallAPI.get<BaseResponse<Intern>>("intern/get-profile",
       { headers: { Authorization: `Bearer ${layoutData.at}` } });
 
-    if (response.data.success && response.data.data) {
-            console.log(response.data.data)
-
-      return response.data.data;
-    }
-    console.log(response.data.message)
+    if (response.data.success && response.data.data) return response.data.data;
     return { success: false };
 }
 

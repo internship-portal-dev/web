@@ -1,6 +1,7 @@
 <script lang="ts">
 	let { data } = $props();
 	import { env } from "$env/dynamic/public";
+	import { SubmitForm } from "./api";
 
 	let selectedFacultyId = $state<number | null>(null);
 	let selectedDepartmentId = $state<number | null>(null);
@@ -22,10 +23,12 @@
 	$effect(() => {
 		if (selectedFacultyId) {
 			availableDepartments = data.departments.filter(
-				(d) => d.facultyId === selectedFacultyId,
+				(d) => d.idFaculty === selectedFacultyId,
 			);
 		} else {
-			availableDepartments = [];
+			availableDepartments = data.departments.filter(
+				(d) => d.idFaculty === 0,
+			);
 		}
 		selectedDepartmentId = null;
 		selectedPositionId = null;
@@ -34,7 +37,7 @@
 	$effect(() => {
 		if (selectedDepartmentId) {
 			availablePositions = data.positions.filter(
-				(p) => p.departmentId === selectedDepartmentId,
+				(p) => p.idDepartment === selectedDepartmentId,
 			);
 		} else {
 			availablePositions = [];
@@ -54,6 +57,21 @@
 			selectedDepartmentId !== null &&
 			selectedPositionId !== null,
 	);
+
+	const handleSubmit = async () => {		
+		await SubmitForm({
+			studentCode: studentId,
+			fullName,
+			class: className,
+			email,
+			phoneNumber,
+			idCard,
+			idFaculty: selectedFacultyId ?? 0, 
+			idDepartment: selectedDepartmentId!,
+			idPosition: selectedPositionId!,
+			isFirst: isFirst!
+		});
+	};
 </script>
 
 <div class="bg-base-200 p-4 md:p-8 min-h-screen">
@@ -145,7 +163,7 @@
 
 				<div class="divider"></div>
 
-				<form method="POST" class="space-y-8 pt-4">
+				<form method="POST" class="space-y-8 pt-4" onsubmit={handleSubmit}>
 					<label class="floating-label block">
 						<span class="text-primary">Họ tên</span>
 						<input
@@ -264,7 +282,7 @@
 							class="select select-bordered w-full"
 							disabled={!selectedFacultyId}
 						>
-							<option value={null}>-- Vui lòng chọn vị trí --</option>
+							<option value={null}>-- Vui lòng chọn đơn vị --</option>
 							{#each availableDepartments as i}
 								<option value={i.id}>{i.name}</option>
 							{/each}

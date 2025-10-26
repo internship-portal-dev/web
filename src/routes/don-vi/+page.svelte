@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { APILogout, StudentIdGroup } from "$lib";
+    import { Logout, StudentIdGroup } from "$lib";
     import type { Student } from "./+page.server";
     import { APITiepNhan, type NewIntern } from "./api";
 
@@ -64,7 +64,7 @@
 
     const isBtnAddAccount = $derived(supervisorStudentIds.length > 1);
 
-    const Logout = async () =>  await APILogout();
+    const APILogout = async () =>  await Logout();
 
     const TiepNhan = async () => newInterns = await APITiepNhan();
 </script>
@@ -610,7 +610,7 @@
                 <button
                     type="button"
                     class="flex items-center gap-3 p-3 rounded-lg hover:bg-red-100 text-red-600 hover:text-red-700"
-                    onclick={Logout}
+                    onclick={APILogout}
                 >
                     <svg
                         xmlns="http://www.w3.org/2000/svg"

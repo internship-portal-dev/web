@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { APILogout } from "$lib";
+    import { Logout } from "$lib";
 
     type Department = {
         id: string;
@@ -115,8 +115,8 @@
         faculties = faculties.filter((faculty) => faculty.id !== id);
     }
 
-    const Logout = async () => {
-        await APILogout();
+    const HandleLogout = async () => {
+        await Logout();
     };
 </script>
 
@@ -567,7 +567,7 @@
                 <button
                     type="button"
                     class="flex items-center gap-3 p-3 rounded-lg hover:bg-red-100 text-red-600 hover:text-red-700"
-                    onclick={Logout}
+                    onclick={HandleLogout}
                 >
                     <svg
                         xmlns="http://www.w3.org/2000/svg"

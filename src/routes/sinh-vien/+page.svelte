@@ -1,9 +1,22 @@
 <script lang="ts">
-    import { APILogout, StudentIdGroup } from "$lib";
+    import { Logout, StudentIdGroup, apiSuccessFalse } from "$lib";
+    import { AddSeminar, type AddSeminarRequest } from "./api";
+
     let { data } = $props();
 
     let studentIds = $state<string[]>([""]);
     let modalSeminar: HTMLDialogElement;
+
+    let seminarForm = $state<Omit<AddSeminarRequest, 'studentCodeGroup'>>({
+        title: "",
+        note: "",
+        date: ""
+    });
+
+    let isFormValid = $derived(
+        seminarForm.title.trim().length > 3 && 
+        seminarForm.date !== ""
+    );
 
     const formatDate = (dateOld: Date) => {
         const date = new Date(dateOld);
@@ -14,15 +27,20 @@
         });
     };
 
-    const formatMoth = (monthOld: Date) => {
-        const date = new Date(monthOld);
-        return date.toLocaleDateString("vi-VN", {
-            month: "2-digit",
-            year: "numeric",
-        });
-    };
+    const handleLogout = async () => await Logout();
 
-    const Logout = async () => await APILogout();
+    const handleAddSeminar = async () => {
+        const response = await AddSeminar({
+            ...seminarForm,
+            studentCodeGroup: studentIds.filter(id => id.trim() !== ""),
+        });
+        
+        if (response.success) {
+            modalSeminar.close();
+            seminarForm = { title: "", note: "", date: "" };
+            studentIds = [""];
+        }
+    };
 </script>
 
 <div class="navbar bg-base-100 shadow-sm">
@@ -30,7 +48,7 @@
         <a href="/" class="btn btn-ghost text-xl">Lac Hong university</a>
     </div>
     <div class="flex-none">
-        <button class="text-error hover:cursor-pointer" onclick={Logout}
+        <button class="text-error hover:cursor-pointer" onclick={handleLogout}
             >Đăng xuất</button
         >
     </div>
@@ -42,7 +60,9 @@
             <div class="stat">
                 <div class="stat-title">Tổng giờ đã thực tập</div>
                 <div class="stat-value">{data.hoursTotals}</div>
-                <div class="stat-desc">còn {Math.max(0, 700 - (data.hoursTotals || 0))} giờ</div>
+                <div class="stat-desc">
+                    còn {Math.max(0, 700 - (data.hoursTotals || 0))} giờ
+                </div>
             </div>
             <div class="stat">
                 <div class="stat-title">Tháng này</div>
@@ -69,7 +89,10 @@
                     max="700"
                 ></progress>
                 <div class="text-xs text-base-content/60">
-                    Hoàn thành: {(( (data.hoursTotals || 0) / 700) * 100).toFixed(1)}%
+                    Hoàn thành: {(
+                        ((data.hoursTotals || 0) / 700) *
+                        100
+                    ).toFixed(1)}%
                 </div>
             </div>
         </div>
@@ -121,51 +144,51 @@
                 <div class="flex items-center justify-between">
                     <h2 class="card-title">Tổng số giờ theo tháng/năm</h2>
                 </div>
-                {#if data.monthlySummary}   
+                {#if data.monthlySummary}
                     <div class="overflow-x-auto">
-                    <table class="table">
-                        <thead>
-                            <tr>
-                                <th>Tháng</th>
-                                <th>Giờ</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {#each data.monthlySummary as i}
+                        <table class="table">
+                            <thead>
                                 <tr>
-                                    <td>{formatMoth((i as any).month ?? i)}</td>
-                                    <td>{i.hours}</td>
+                                    <th>Tháng</th>
+                                    <th>Giờ</th>
                                 </tr>
-                            {/each}
-                        </tbody>
-                    </table>
-                </div>
+                            </thead>
+                            <tbody>
+                                {#each data.monthlySummary as i}
+                                    <tr>
+                                        <td>{i.month}</td>
+                                        <td>{i.hours}</td>
+                                    </tr>
+                                {/each}
+                            </tbody>
+                        </table>
+                    </div>
                 {/if}
             </div>
         </div>
         <div class="card bg-base-100 shadow">
             <div class="card-body">
                 <h2 class="card-title">Phân bổ theo ngày (tuần gần nhất)</h2>
-               {#if data.timesheet}
-                 <div class="overflow-x-auto">
-                    <table class="table">
-                        <thead>
-                            <tr>
-                                <th>Ngày</th>
-                                <th>Giờ</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {#each data.timesheet as i}
+                {#if data.timeSheet}
+                    <div class="overflow-x-auto">
+                        <table class="table">
+                            <thead>
                                 <tr>
-                                    <td>{formatDate(i.day)}</td>
-                                    <td>{i.hours}</td>
+                                    <th>Ngày</th>
+                                    <th>Giờ</th>
                                 </tr>
-                            {/each}
-                        </tbody>
-                    </table>
-                </div>
-               {/if}
+                            </thead>
+                            <tbody>
+                                {#each data.timeSheet as i}
+                                    <tr>
+                                        <td>{formatDate(i.day)}</td>
+                                        <td>{i.hours}</td>
+                                    </tr>
+                                {/each}
+                            </tbody>
+                        </table>
+                    </div>
+                {/if}
             </div>
         </div>
     </div>
@@ -209,36 +232,61 @@
 
 <dialog id="my_modal_1" class="modal" bind:this={modalSeminar}>
     <div class="modal-box">
-        <h3 class="text-lg font-bold">Thêm seminar</h3>
+        <h3 class="text-lg font-bold">Đăng ký seminar</h3>
+
+        {#if $apiSuccessFalse}
+            <p class="text-center text-error">{$apiSuccessFalse}</p>
+        {/if}
+
         <div class="mt-2 space-y-4">
             <label class="floating-label w-full block">
                 <span>Tên seminar</span>
                 <input
                     type="text"
-                    placeholder="tên seminar"
+                    placeholder="Tên seminar (tối thiểu 3 ký tự)"
                     class="input input-md w-full"
+                    bind:value={seminarForm.title}
                     required
                 />
             </label>
+
+            <label class="floating-label w-full block">
+                <span>Ghi chú</span>
+                <textarea
+                    placeholder="Ghi chú về seminar"
+                    class="textarea textarea-bordered w-full"
+                    bind:value={seminarForm.note}
+                    rows="3"
+                    required
+                ></textarea>
+            </label>
+
             <div class="form-control">
                 <input
                     type="date"
                     class="input input-bordered w-full"
+                    bind:value={seminarForm.date}
                     required
                 />
             </div>
+
             <StudentIdGroup
                 bind:studentIds
-                label="mã sinh viên thành viên nhóm"
-                placeholder="mã sinh viên thành viên nhóm"
+                label="Mã sinh viên thành viên nhóm (không cần thêm mã của bạn)"
+                placeholder="Mã sinh viên thành viên nhóm"
             />
         </div>
-
         <div class="modal-action">
-            <form method="dialog">
-                <button class="btn btn-primary">Gửi</button>
-                <button class="btn">Đóng</button>
-            </form>
+            <button
+                class="btn btn-primary"
+                onclick={handleAddSeminar}
+                disabled={!isFormValid}
+            >
+                Gửi
+            </button>
+            <button class="btn" onclick={() => modalSeminar.close()}
+                >Đóng</button
+            >
         </div>
     </div>
 </dialog>
