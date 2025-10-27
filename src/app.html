@@ -4,8 +4,42 @@
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		%sveltekit.head%
+		<style>
+			.initial-loader {
+				position: fixed;
+				inset: 0;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				z-index: 9999;
+				background: white;
+			}
+			.initial-loader.hidden {
+				display: none;
+			}
+		</style>
 	</head>
 	<body data-sveltekit-preload-data="hover">
+		<div id="initial-loader" class="initial-loader">
+			<div style="display: flex; gap: 1rem;">
+				<span class="loading loading-spinner text-primary"></span>
+				<span class="loading loading-spinner text-secondary"></span>
+				<span class="loading loading-spinner text-accent"></span>
+				<span class="loading loading-spinner text-neutral"></span>
+				<span class="loading loading-spinner text-info"></span>
+				<span class="loading loading-spinner text-success"></span>
+				<span class="loading loading-spinner text-warning"></span>
+				<span class="loading loading-spinner text-error"></span>
+			</div>
+		</div>
+		<script>
+			window.addEventListener('load', () => {
+				const loader = document.getElementById('initial-loader');
+				if (loader) {
+					loader.classList.add('hidden');
+				}
+			});
+		</script>
 		<div style="display: contents">%sveltekit.body%</div>
 	</body>
 </html>

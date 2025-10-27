@@ -1,9 +1,18 @@
 <script lang="ts">
-   import {isLoading} from "$lib"
+  import { isLoading } from "$lib";
+  
+  let loadingDialog: HTMLDialogElement;
+  
+  $effect(() => {
+    if ($isLoading && loadingDialog) {
+      loadingDialog.showModal();
+    } else if (!$isLoading && loadingDialog) {
+      loadingDialog.close();
+    }
+  });
 </script>
 
-{#if $isLoading}
-  <div class="fixed inset-0 flex items-center justify-center z-9999">
+<dialog bind:this={loadingDialog} class="modal modal-backdrop-none !bg-transparent">
   <div class="flex gap-4">
     <span class="loading loading-spinner text-primary"></span>
     <span class="loading loading-spinner text-secondary"></span>
@@ -14,5 +23,4 @@
     <span class="loading loading-spinner text-warning"></span>
     <span class="loading loading-spinner text-error"></span>
   </div>
-</div>
-{/if}
+</dialog>

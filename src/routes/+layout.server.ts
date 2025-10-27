@@ -10,11 +10,9 @@ export const load: LayoutServerLoad = async ({ cookies }) => {
     
     if (!rfCookie) return { login: false }
     else {
-        try {
             const response = await baseCallAPI.post<GetTokenResponse>(
                 "auth/get-token", {},
                 { headers: { Cookie: `mjdwuw=${rfCookie}` } });
-            
             if (response.data.success && response.data.data) {
                 const cookieHeader = response.headers['set-cookie'];
                 if (cookieHeader) {
@@ -40,8 +38,5 @@ export const load: LayoutServerLoad = async ({ cookies }) => {
                 // cookies.delete('mjdwuw', { path: '/' });
                 return { login: false };
             }
-        } catch (error) {
-            return { login: false };
-        }
     }
 }

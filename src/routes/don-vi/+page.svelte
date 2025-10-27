@@ -37,7 +37,7 @@
     }
 
     const filteredInterns = $derived.by(() => {
-        return data.students.filter((i) => {
+        return data.students?.filter((i) => {
             const matchKeyword =
                 i.fullName
                     .toLowerCase()
@@ -109,7 +109,7 @@
                         <div class="stat">
                             <div class="stat-title">Tổng số thực tập sinh</div>
                             <div class="stat-value">
-                                {data.statusActive + data.statusPause}
+                               {(data.statusActive ?? 0) + (data.statusPause ?? 0)}
                             </div>
                         </div>
                         <div class="stat">
@@ -178,7 +178,7 @@
                                         <option value="all"
                                             >Vị trí: Tất cả</option
                                         >
-                                        {#each Array.from(new Set(data.students.map((s) => s.position))) as i}
+                                        {#each Array.from(new Set(data.students?.map((s) => s.position))) as i}
                                             <option>{i}</option>
                                         {/each}
                                     </select>
@@ -354,9 +354,6 @@
                     <div class="card-body">
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <button class="btn btn-outline"
-                                >Xuất báo cáo tháng</button
-                            >
-                            <button class="btn btn-outline"
                                 >Xuất danh sách thực tập sinh</button
                             >
                             <button
@@ -442,7 +439,7 @@
                 name="my_tabs"
                 id="tab-intern"
                 class="peer hidden"
-                onclick={TiepNhan} checked
+                onclick={TiepNhan} 
             />
             <div class="peer-checked:flex hidden flex-col p-4 gap-6">
                 <div class="flex items-center justify-between lg:hidden">
@@ -690,7 +687,7 @@
     </div>
 </dialog>
 
-<dialog class="modal" bind:this={modalAddItern}>
+<!-- <dialog class="modal" bind:this={modalAddItern}>
     <div class="modal-box w-11/12 max-w-xl">
         <h3 class="font-bold text-lg">Thêm thực tập sinh</h3>
         <div class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -756,4 +753,4 @@
             </form>
         </div>
     </div>
-</dialog>
+</dialog> -->

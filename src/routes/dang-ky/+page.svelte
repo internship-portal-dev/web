@@ -2,12 +2,14 @@
 	let { data } = $props();
 	import { env } from "$env/dynamic/public";
 	import { SubmitForm } from "./api";
+	import { onMount } from "svelte";
+	import { apiErrorMessStore } from "$lib";
 
 	let selectedFacultyId = $state<number | null>(null);
 	let selectedDepartmentId = $state<number | null>(null);
-    let selectedPositionId = $state<number | null>(null);
+	let selectedPositionId = $state<number | null>(null);
 	let availableDepartments = $state<{ id: number; name: string }[]>([]);
-    let availablePositions = $state<{ id: number; name: string }[]>([]);
+	let availablePositions = $state<{ id: number; name: string }[]>([]);
 	let fullName = $state("");
 	let studentId = $state("");
 	let className = $state("");
@@ -16,17 +18,17 @@
 	let idCard = $state("");
 	let isFirst = $state<boolean | null>(null);
 
-	const zaloLinks = env.PUBLIC_VITE_GROUP_ZALO_LIST.split(",").map((o) =>
-		o.trim(),
-	);
+	const zaloLinks = (env.PUBLIC_VITE_GROUP_ZALO_LIST || "")
+		.split(",")
+		.map((o) => o.trim());
 
 	$effect(() => {
 		if (selectedFacultyId) {
-			availableDepartments = data.departments.filter(
+			availableDepartments = data.departments?.filter(
 				(d) => d.idFaculty === selectedFacultyId,
 			);
 		} else {
-			availableDepartments = data.departments.filter(
+			availableDepartments = data.departments?.filter(
 				(d) => d.idFaculty === 0,
 			);
 		}
@@ -36,13 +38,22 @@
 
 	$effect(() => {
 		if (selectedDepartmentId) {
-			availablePositions = data.positions.filter(
+			availablePositions = data.positions?.filter(
 				(p) => p.idDepartment === selectedDepartmentId,
 			);
 		} else {
 			availablePositions = [];
 		}
 		selectedPositionId = null;
+	});
+
+	onMount(() => {
+		if (data.error) {
+			apiErrorMessStore.set({
+				mess: data.error,
+				time: Date.now(),
+			});
+		}
 	});
 
 	let isFormValid = $derived(
@@ -58,7 +69,7 @@
 			selectedPositionId !== null,
 	);
 
-	const handleSubmit = async () => {		
+	const handleSubmit = async () => {
 		await SubmitForm({
 			studentCode: studentId,
 			fullName,
@@ -66,10 +77,10 @@
 			email,
 			phoneNumber,
 			idCard,
-			idFaculty: selectedFacultyId ?? 0, 
+			idFaculty: selectedFacultyId ?? 0,
 			idDepartment: selectedDepartmentId!,
 			idPosition: selectedPositionId!,
-			isFirst: isFirst!
+			isFirst: isFirst!,
 		});
 	};
 </script>
@@ -154,8 +165,7 @@
 							<a
 								class="link link-primary"
 								href={p}
-								target="_blank"
-								>CNTT - Thực tập sớm {o+1}</a
+								target="_blank">CNTT - Thực tập sớm {o + 1}</a
 							>
 						</li>
 					{/each}
@@ -163,7 +173,11 @@
 
 				<div class="divider"></div>
 
-				<form method="POST" class="space-y-8 pt-4" onsubmit={handleSubmit}>
+				<form
+					method="POST"
+					class="space-y-8 pt-4"
+					onsubmit={handleSubmit}
+				>
 					<label class="floating-label block">
 						<span class="text-primary">Họ tên</span>
 						<input
@@ -274,7 +288,8 @@
 
 					<div class="form-control space-y-2">
 						<label class="label" for="department-select">
-							<span class="label-text font-bold">Chọn đơn vị</span>
+							<span class="label-text font-bold">Chọn đơn vị</span
+							>
 						</label>
 						<select
 							id="department-select"
@@ -282,31 +297,36 @@
 							class="select select-bordered w-full"
 							disabled={!selectedFacultyId}
 						>
-							<option value={null}>-- Vui lòng chọn đơn vị --</option>
+							<option value={null}
+								>-- Vui lòng chọn đơn vị --</option
+							>
 							{#each availableDepartments as i}
 								<option value={i.id}>{i.name}</option>
 							{/each}
 						</select>
 					</div>
 
-							<div class="form-control space-y-2">
-								<label class="label" for="position-select">
-									<span class="label-text font-bold">Chọn Vị trí</span>
-								</label>
-								<select
-									id="position-select"
-									bind:value={selectedPositionId}
-									class="select select-bordered w-full"
-									disabled={!selectedDepartmentId}
-								>
-									<option value={null}>-- Vui lòng chọn vị trí --</option>
-									{#each availablePositions as p}
-										<option value={p.id}>{p.name}</option>
-									{/each}
-								</select>
-							</div>
+					<div class="form-control space-y-2">
+						<label class="label" for="position-select">
+							<span class="label-text font-bold">Chọn Vị trí</span
+							>
+						</label>
+						<select
+							id="position-select"
+							bind:value={selectedPositionId}
+							class="select select-bordered w-full"
+							disabled={!selectedDepartmentId}
+						>
+							<option value={null}
+								>-- Vui lòng chọn vị trí --</option
+							>
+							{#each availablePositions as p}
+								<option value={p.id}>{p.name}</option>
+							{/each}
+						</select>
+					</div>
 
-					<div class="form-control mt-6">
+					<div class="form-control mt-6 justify-end flex">
 						<button
 							type="submit"
 							class="btn btn-primary"

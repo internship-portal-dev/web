@@ -1,5 +1,6 @@
 import type { PageServerLoad } from "./$types";
 import { baseCallAPI, type BaseResponse } from "$lib";
+import { error } from "console";
 
 type Department = {
 	id: number;
@@ -33,4 +34,10 @@ export const load: PageServerLoad = async ({ cookies }) => {
 			positions: response.data.data.positions
 		};
 	}
+	return {
+		error: response.data.message,
+		faculties: [],
+		departments: [],
+		positions: []
+	};
 }

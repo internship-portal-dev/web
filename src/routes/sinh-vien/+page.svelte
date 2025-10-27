@@ -1,6 +1,7 @@
 <script lang="ts">
-    import { Logout, StudentIdGroup, apiSuccessFalse } from "$lib";
+    import { Logout, StudentIdGroup, apiSuccessFalse, apiErrorMessStore } from "$lib";
     import { AddSeminar, type AddSeminarRequest } from "./api";
+    import { onMount } from "svelte";
 
     let { data } = $props();
 
@@ -17,6 +18,15 @@
         seminarForm.title.trim().length > 3 && 
         seminarForm.date !== ""
     );
+
+    onMount(() => {
+		if (data.error) {
+			apiErrorMessStore.set({
+				mess: data.error,
+				time: Date.now(),
+			});
+		}
+	});
 
     const formatDate = (dateOld: Date) => {
         const date = new Date(dateOld);
@@ -276,7 +286,7 @@
                 placeholder="Mã sinh viên thành viên nhóm"
             />
         </div>
-        <div class="modal-action">
+        <div class="modal-action ">
             <button
                 class="btn btn-primary"
                 onclick={handleAddSeminar}

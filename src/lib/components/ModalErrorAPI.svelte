@@ -1,9 +1,18 @@
 <script lang="ts">
-    import { apiErrorMessStore } from "$lib";
-  </script>
-  
-  {#if $apiErrorMessStore}
-    <dialog id="modalAPIError" class="modal">
+  import { apiErrorMessStore } from "$lib";
+
+  $effect(() => {
+    if ($apiErrorMessStore?.mess) {
+      const modal = document.getElementById(
+        "modalAPIError",
+      ) as HTMLDialogElement;
+      modal.showModal();
+    }
+  });
+</script>
+
+{#if $apiErrorMessStore?.mess}
+  <dialog id="modalAPIError" class="modal">
     <div class="modal-box">
       <h3 class="text-lg font-bold">{$apiErrorMessStore?.mess}</h3>
       <div class="modal-action">
@@ -13,4 +22,4 @@
       </div>
     </div>
   </dialog>
-  {/if}
+{/if}

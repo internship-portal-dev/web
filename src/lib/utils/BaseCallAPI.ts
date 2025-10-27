@@ -23,9 +23,7 @@ baseCallAPI.interceptors.request.use(
   (request) => {
     if (!isServer) isLoading.set(true);
     const token = get(AT);
-    if (token) {
-      request.headers.Authorization = `Bearer ${token}`;
-    }
+    if (token) request.headers.Authorization = `Bearer ${token}`;
     return request;
   },
   (error) => {
@@ -55,10 +53,26 @@ baseCallAPI.interceptors.response.use(
         return baseCallAPI(originalRequest);
       }
     }
+
     let message: string = "";
+
     if (!error.response && !error.request) message = "vui lòng kiểm tra kết nối mạng!";
-    else if (error.response && error.response.status >= 500 && error.response.status < 600 || !error.response && error.request) message = "có lỗi xảy ra, vui lòng liên hệ quản trị viên!";
-    apiErrorMessStore.set({ mess: message, time: Date.now() });
-    return Promise.reject(message || error);
+    else if (error.response && error.response.status >= 500 && error.response.status < 600 || !error.response && error.request) message = "5xx có lỗi xảy ra, vui lòng liên hệ quản trị viên!";
+    else if (error.response && error.response.status >= 400 && error.response.status < 500) message = "4xx có lỗi xảy ra, vui lòng liên hệ quản trị viên!";
+   
+    if (!isServer){
+      apiErrorMessStore.set({ mess: message, time: Date.now() })
+      return Promise.reject(message || error)
+    }
+    else {
+      return {
+        data: {
+          success: false,
+          message: message || "vui lòng liên hệ quản trị viên!",
+          data: null
+        },
+
+      }
+    }
   }
-);
+)

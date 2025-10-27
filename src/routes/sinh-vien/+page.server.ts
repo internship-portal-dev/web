@@ -45,11 +45,30 @@ type Intern = {
 export const load: PageServerLoad = async ({parent}) => {
     const layoutData = await parent();
     if (!layoutData.at) return { success: false };
-    const response = await baseCallAPI.get<BaseResponse<Intern>>("intern/get-profile",
-      { headers: { Authorization: `Bearer ${layoutData.at}` } });
-
+    const response = await baseCallAPI.get<BaseResponse<Intern>>("intern/get-profile");
     if (response.data.success && response.data.data) return response.data.data;
-    return { success: false };
+
+    return { 
+        error: response.data.message,
+        fullName: "",
+        hoursTotals: 0,
+        hoursThisMonth: 0,
+        daysTotals: 0,
+        faculty: "",
+        department: "",
+        batch: "",
+        project: "",
+        status: "",
+        sizeTeam: 0,
+        timeSheet: [],
+        monthlySummary: [],
+        report: [],
+        advisor: {
+            fullName: "",
+            faculty: "",
+            phoneNumber: ""
+        }
+    };
 }
 
 // export const load: PageServerLoad = () => {
