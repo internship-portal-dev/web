@@ -1,4 +1,4 @@
-import { baseCallAPI } from "$lib";
+import { clientAPI } from "$lib";
 import type { BaseResponse } from "$lib";
 
 export type NewIntern = {
@@ -10,14 +10,13 @@ export type NewIntern = {
 }
 
 export async function approveIntern(studentCode: string): Promise<BaseResponse> {
-    const response = await baseCallAPI.post("/intern/approve", { studentCode });
+    const response = await clientAPI.post("/intern/approve", { studentCode });
     return response.data;
 }
 
 
 export async function APITiepNhan() : Promise<NewIntern[]> {
-    //     const response = await baseCallAPI.post("/intern/get-new-ntern",{})
-    //    if(response.data.success) return 
+
 
     const mockData: NewIntern[] = [
         {

@@ -1,4 +1,4 @@
-import { apiSuccessFalse, apiSuccessTrue, baseCallAPI } from "$lib";
+import { apiSuccessFalse, apiSuccessTrue, clientAPI } from "$lib";
 import type { BaseResponse } from "$lib";
 
 export type AddSeminarRequest = {
@@ -9,7 +9,7 @@ export type AddSeminarRequest = {
 }
 
 export const AddSeminar = async (data: AddSeminarRequest): Promise<BaseResponse> => {
-    const response = await baseCallAPI.post<BaseResponse>("seminar/add-seminar", data);
+    const response = await clientAPI.post<BaseResponse>("seminar/add-seminar", data);
 
     if (!response.data.success) apiSuccessFalse.set(response.data.message)
     else apiSuccessTrue.set(response.data.message);

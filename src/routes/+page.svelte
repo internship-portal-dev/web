@@ -1,8 +1,8 @@
 <script lang="ts">
     import axios from "axios";
-    import { apiSuccessFalse, baseCallAPI } from "$lib";
+    import { apiSuccessFalse, clientAPI } from "$lib";
     import { type BaseResponse, AT } from "$lib";
-    import { invalidateAll } from '$app/navigation';
+    import { invalidateAll, goto } from '$app/navigation';
 
     let {data} = $props();
 
@@ -11,10 +11,26 @@
     
     let isFormValid = $derived(accountCode.trim() !== "" && pass.trim() !== "");
     
+    const roleRoutes: Record<string, string> = {
+        'admin': '/admin',
+        'donvi': '/don-vi',
+        'khoa': '/khoa',
+        'sinhvien': '/sinh-vien'
+    };
+    
     const handleLogin = async () => {
-            const response = await baseCallAPI.post<BaseResponse>("auth/login", {accountCode,pass});
-            if (response.data.success) await invalidateAll();
-            apiSuccessFalse.set(response.data.message)
+            const response = await clientAPI.post<BaseResponse>("auth/login", {accountCode,pass});
+            if (response.data.success) {
+                await invalidateAll();
+            
+                await new Promise(resolve => setTimeout(resolve, 0));
+                
+                const role = data.role;
+                const targetRoute = role ? roleRoutes[role] || '/' : '/';
+                goto(targetRoute);
+            } else {
+                apiSuccessFalse.set(response.data.message);
+            }
         };
 
 </script>

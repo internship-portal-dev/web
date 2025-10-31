@@ -1,6 +1,5 @@
 import type { PageServerLoad } from "./$types";
-import { baseCallAPI, type BaseResponse } from "$lib";
-import { error } from "console";
+import type { BaseResponse } from "$lib";
 
 type Department = {
 	id: number;
@@ -25,17 +24,20 @@ type Response = {
 	positions: Position[];
 }
 
-export const load: PageServerLoad = async ({ cookies }) => {
-	const response = await baseCallAPI.get<BaseResponse<Response>>("applicationform/get-data-form");
-	if (response.data.success && response.data.data) {
+export const load: PageServerLoad = async ({ locals }) => {
+	
+	const response = await locals.serverFetch.get<Response>("applicationform/get-data-form");
+	
+	if (response.success && response.data) {
 		return {
-			faculties: response.data.data.faculties,
-			departments: response.data.data.departments,
-			positions: response.data.data.positions
+			faculties: response.data.faculties,
+			departments: response.data.departments,
+			positions: response.data.positions
 		};
 	}
+	
 	return {
-		error: response.data.message,
+		error: response.message,
 		faculties: [],
 		departments: [],
 		positions: []

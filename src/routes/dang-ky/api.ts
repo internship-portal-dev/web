@@ -1,4 +1,4 @@
-import { apiSuccessFalse, apiSuccessTrue, baseCallAPI } from "$lib";
+import { apiSuccessFalse, apiSuccessTrue, clientAPI } from "$lib";
 import type { BaseResponse } from "$lib";
 
 export type ApplicationFormRequest = {
@@ -15,7 +15,7 @@ export type ApplicationFormRequest = {
 }
 
 export const SubmitForm = async (data: ApplicationFormRequest): Promise<BaseResponse> => {
-    const response = await baseCallAPI.post<BaseResponse>("applicationform/submit", data);
+    const response = await clientAPI.post<BaseResponse>("applicationform/submit", data);
     
     if(!response.data.success)  apiSuccessFalse.set(response.data.message)
     else apiSuccessTrue.set(response.data.message);

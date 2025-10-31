@@ -37,7 +37,7 @@
     }
 
     const filteredInterns = $derived.by(() => {
-        return data.students?.filter((i) => {
+        return data.students?.filter((i: Student) => {
             const matchKeyword =
                 i.fullName
                     .toLowerCase()
@@ -178,7 +178,7 @@
                                         <option value="all"
                                             >Vị trí: Tất cả</option
                                         >
-                                        {#each Array.from(new Set(data.students?.map((s) => s.position))) as i}
+                                        {#each Array.from(new Set(data.students?.map((s: Student) => s.position))) as i}
                                             <option>{i}</option>
                                         {/each}
                                     </select>
@@ -425,7 +425,7 @@
                         </div>
                         <div class="card-actions justify-end">
                             <button class="btn btn-primary"
-                                >Lưu chấm công</button
+                                >Lưu chấm giờ</button
                             >
                         </div>
                     </div>

@@ -1,5 +1,4 @@
 import type { PageServerLoad } from "./$types";
-import { baseCallAPI } from "$lib";
 import type { BaseResponse } from "$lib";
 import { env } from "$env/dynamic/public";
 
@@ -34,18 +33,21 @@ type Response = {
   students: Student[];
 }
 
-export const load: PageServerLoad = async ({cookies}) => {
-    const rfCookie = cookies.get("mjdwuw");
-    if (!rfCookie) return { success: false };
+export const load: PageServerLoad = async ({ locals }) => {
+    if (!locals.accessToken) return { success: false };
     
-    const limit = env.PUBLIC_VITE_LIMIT_PAGINATION
-    const response = await baseCallAPI
-    .get<BaseResponse<Response>>(`department/get-dashboard?limit=${limit}`);
+    const limit = env.PUBLIC_VITE_LIMIT_PAGINATION;
+    const response = await locals.serverFetch.get<Response>(
+        `/department/get-detail-intern?limit=${limit}&type=donvi`,
+        { token: locals.accessToken }
+    );
 
-    if(response.data.success && response.data.data) return response.data.data;
+    if(response.success && response.data) {
+       return response.data;
+    }
 
     return { 
-        error: response.data.message,
+        error: response.message || 'Error loading data',
         statusActive: 0,
         statusPause: 0,
         pageInfo: {

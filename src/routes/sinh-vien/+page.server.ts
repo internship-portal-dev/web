@@ -1,5 +1,4 @@
 import type { PageServerLoad } from "./$types";
-import { baseCallAPI } from "$lib";
 import type { BaseResponse } from "$lib";
 
 
@@ -42,14 +41,20 @@ type Intern = {
 }
 
 
-export const load: PageServerLoad = async ({parent}) => {
-    const layoutData = await parent();
-    if (!layoutData.at) return { success: false };
-    const response = await baseCallAPI.get<BaseResponse<Intern>>("intern/get-profile");
-    if (response.data.success && response.data.data) return response.data.data;
+export const load: PageServerLoad = async ({ locals }) => {
+    if (!locals.accessToken) return { success: false };
+    
+    const response = await locals.serverFetch.get<Intern>(
+        "/intern/get-profile",
+        { token: locals.accessToken }
+    );
+    
+    if (response.success && response.data) {
+        return response.data;
+    }
 
     return { 
-        error: response.data.message,
+        error: response.message || 'Error loading profile',
         fullName: "",
         hoursTotals: 0,
         hoursThisMonth: 0,

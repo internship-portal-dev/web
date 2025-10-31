@@ -3,7 +3,11 @@
 declare global {
 	namespace App {
 		// interface Error {}
-		// interface Locals {}
+		interface Locals {
+			accessToken?: string;
+			userRole?: string;
+			serverFetch: import('$lib/utils/ServerFetch').ServerFetch;
+		}
 		// interface PageData {}
 		// interface PageState {}
 		// interface Platform {}
