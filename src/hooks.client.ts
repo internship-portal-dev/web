@@ -6,13 +6,32 @@ import { env } from '$env/dynamic/public';
 
 let invalidationPromise: Promise<void> | null = null;
 
-export const clientAPI = axios.create({
+export const baseCallAPI = axios.create({
   baseURL: env.PUBLIC_VITE_BASE_URL_API,
   headers: { 'Content-Type': 'application/json' },
   withCredentials: true
 });
 
-clientAPI.interceptors.request.use(
+export const loadAPI = axios.create({
+  baseURL: env.PUBLIC_VITE_BASE_URL_API,
+  headers: { 'Content-Type': 'application/json' },
+  withCredentials: true
+});
+
+loadAPI.interceptors.request.use(
+  (request) => {
+    const token = get(AT);
+    if (token) {
+      request.headers.Authorization = `Bearer ${token}`;
+    }
+    return request;
+  },
+  (error) => {
+    return Promise.reject(error);
+  }
+);
+
+baseCallAPI.interceptors.request.use(
   (request) => {
     isLoading.set(true);
     const token = get(AT);
@@ -27,7 +46,7 @@ clientAPI.interceptors.request.use(
   }
 );
 
-clientAPI.interceptors.response.use(
+baseCallAPI.interceptors.response.use(
   (response) => {
     isLoading.set(false);
     return response;
@@ -51,7 +70,7 @@ clientAPI.interceptors.response.use(
         const refreshedToken = get(AT);
         if (refreshedToken) {
           originalRequest.headers.Authorization = `Bearer ${refreshedToken}`;
-          return clientAPI(originalRequest);
+          return baseCallAPI(originalRequest);
         }
       }
     }

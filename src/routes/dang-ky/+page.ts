@@ -1,0 +1,37 @@
+import type { PageLoad } from "./$types";
+import { loadAPI } from "$lib";
+import type { BaseResponse } from "$lib";
+
+type Department = {
+	id: number;
+	name: string;
+	idFaculty: number | null;
+}
+
+type Faculty = {
+	id: number;
+	name: string;
+}
+
+type Position = {
+	id: number;
+	name: string;
+	idDepartment: number;
+}
+
+type Response = {
+	faculties: Faculty[];
+	departments: Department[];
+	positions: Position[];
+}
+
+export const load: PageLoad = async () => {
+	const response = await loadAPI.get<BaseResponse<Response>>("applicationform/get-data-form");
+	if (response.data.success && response.data.data) {
+		return {
+			faculties: response.data.data.faculties,
+			departments: response.data.data.departments,
+			positions: response.data.data.positions
+		};
+	}
+};

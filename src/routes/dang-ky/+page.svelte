@@ -1,15 +1,25 @@
 <script lang="ts">
-	let { data } = $props();
+
+	type Faculty = { id: number; name: string };
+
+	type PageData = {
+		faculties?: Faculty[];
+		departments?: Department[];
+		positions?: Position[];
+	};
+
+	let { data } = $props() as { data: PageData };
 	import { env } from "$env/dynamic/public";
 	import { SubmitForm } from "./api";
-	import { onMount } from "svelte";
-	import { apiErrorMessStore } from "$lib";
+
+	type Department = { id: number; name: string; idFaculty: number | null };
+	type Position = { id: number; name: string; idDepartment: number };
 
 	let selectedFacultyId = $state<number | null>(null);
 	let selectedDepartmentId = $state<number | null>(null);
 	let selectedPositionId = $state<number | null>(null);
-	let availableDepartments = $state<{ id: number; name: string }[]>([]);
-	let availablePositions = $state<{ id: number; name: string }[]>([]);
+	let availableDepartments = $state<Department[]>([]);
+	let availablePositions = $state<Position[]>([]);
 	let fullName = $state("");
 	let studentId = $state("");
 	let className = $state("");
@@ -23,13 +33,15 @@
 		.map((o) => o.trim());
 
 	$effect(() => {
-		if (selectedFacultyId) {
-			availableDepartments = data.departments?.filter(
-				(d) => d.idFaculty === selectedFacultyId,
+		const departments = (data.departments ?? []) as Department[];
+
+		if (selectedFacultyId !== null) {
+			availableDepartments = departments.filter(
+				(d: Department) => d.idFaculty === selectedFacultyId || d.idFaculty === null,
 			);
 		} else {
-			availableDepartments = data.departments?.filter(
-				(d) => d.idFaculty === 0,
+			availableDepartments = departments.filter(
+				(d: Department) => d.idFaculty === null,
 			);
 		}
 		selectedDepartmentId = null;
@@ -37,23 +49,16 @@
 	});
 
 	$effect(() => {
+		const positions = (data.positions ?? []) as Position[];
+
 		if (selectedDepartmentId) {
-			availablePositions = data.positions?.filter(
-				(p) => p.idDepartment === selectedDepartmentId,
+			availablePositions = positions.filter(
+				(p: Position) => p.idDepartment === selectedDepartmentId,
 			);
 		} else {
 			availablePositions = [];
 		}
 		selectedPositionId = null;
-	});
-
-	onMount(() => {
-		if (data.error) {
-			apiErrorMessStore.set({
-				mess: data.error,
-				time: Date.now(),
-			});
-		}
 	});
 
 	let isFormValid = $derived(
@@ -280,8 +285,8 @@
 							class="select select-bordered w-full"
 						>
 							<option value={null}>-- Chọn khoa --</option>
-							{#each data.faculties as q}
-								<option value={q.id}>{q.name}</option>
+							{#each data.faculties ?? [] as q}
+									<option value={q.id}>{q.name}</option>
 							{/each}
 						</select>
 					</div>
@@ -295,7 +300,7 @@
 							id="department-select"
 							bind:value={selectedDepartmentId}
 							class="select select-bordered w-full"
-							disabled={!selectedFacultyId}
+							disabled={availableDepartments.length === 0}
 						>
 							<option value={null}
 								>-- Vui lòng chọn đơn vị --</option

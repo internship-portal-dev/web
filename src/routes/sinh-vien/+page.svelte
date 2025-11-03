@@ -3,7 +3,27 @@
     import { AddSeminar, type AddSeminarRequest } from "./api";
     import { onMount } from "svelte";
 
-    let { data } = $props();
+    type MonthlyItem = { month: string | number; hours: number };
+    type TimeSheetItem = { day: string | Date; hours: number };
+    type ReportItem = { title: string; note?: string };
+    type Advisor = { fullName?: string; faculty?: string; phoneNumber?: string };
+
+    type PageData = {
+        monthlySummary?: MonthlyItem[];
+        timeSheet?: TimeSheetItem[];
+        report?: ReportItem[];
+        hoursTotals?: number;
+        daysTotals?: number;
+        status?: string;
+        advisor?: Advisor | null;
+        faculty?: string;
+        department?: string;
+        batch?: string;
+        project?: string;
+        error?: string;
+    };
+
+    let { data } = $props() as { data: PageData };
 
     let studentIds = $state<string[]>([""]);
     let modalSeminar: HTMLDialogElement;
@@ -28,7 +48,7 @@
 		}
 	});
 
-    const formatDate = (dateOld: Date) => {
+    const formatDate = (dateOld: string | Date) => {
         const date = new Date(dateOld);
         return date.toLocaleDateString("vi-VN", {
             weekday: "long",
@@ -164,7 +184,7 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                {#each data.monthlySummary as i}
+                                {#each data.monthlySummary ?? [] as i}
                                     <tr>
                                         <td>{i.month}</td>
                                         <td>{i.hours}</td>
@@ -189,7 +209,7 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                {#each data.timeSheet as i}
+                                {#each data.timeSheet ?? [] as i}
                                     <tr>
                                         <td>{formatDate(i.day)}</td>
                                         <td>{i.hours}</td>
@@ -217,7 +237,7 @@
                 <div class="form-control w-full">
                     <div class="mt-3 w-full">
                         <div class="join join-vertical w-full">
-                            {#each data.report as i}
+                            {#each data.report ?? [] as i}
                                 <div
                                     class="collapse collapse-arrow join-item border border-base-300"
                                 >

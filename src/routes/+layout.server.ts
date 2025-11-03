@@ -8,6 +8,5 @@ export const load: LayoutServerLoad = async ({ locals }) => {
             role: locals.userRole 
         };
     }
-    
     return { login: false };
 };

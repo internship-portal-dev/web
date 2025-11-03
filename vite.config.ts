@@ -5,5 +5,5 @@ import basicSsl from "@vitejs/plugin-basic-ssl";
 
 export default defineConfig({
 	plugins: [sveltekit(), tailwindcss(), basicSsl(),],
-	server: { https: true }
+	server: { https: {} }
 });

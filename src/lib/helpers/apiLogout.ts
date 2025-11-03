@@ -1,8 +1,8 @@
 import { goto } from "$app/navigation";
-import { clientAPI, AT } from "$lib";
+import { baseCallAPI, AT } from "$lib";
 
 export async function Logout() {  
-    const response = await clientAPI.post("auth/logout",{})
+    const response = await baseCallAPI.post("auth/logout",{})
     if(response.status){AT.set(null);}
     goto('/')
 } 

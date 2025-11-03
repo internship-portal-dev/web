@@ -1,38 +1,37 @@
 <script lang="ts">
-    import axios from "axios";
-    import { apiSuccessFalse, clientAPI } from "$lib";
-    import { type BaseResponse, AT } from "$lib";
-    import { invalidateAll, goto } from '$app/navigation';
-
-    let {data} = $props();
+    import { apiSuccessFalse, baseCallAPI, type BaseResponse, AT } from "$lib";
+    import { goto } from "$app/navigation";
 
     let accountCode = $state("");
     let pass = $state("");
-    
+
     let isFormValid = $derived(accountCode.trim() !== "" && pass.trim() !== "");
-    
+
     const roleRoutes: Record<string, string> = {
-        'admin': '/admin',
+        'sinhvien': '/sinh-vien',
         'donvi': '/don-vi',
         'khoa': '/khoa',
-        'sinhvien': '/sinh-vien'
+        'admin': '/admin'
     };
-    
-    const handleLogin = async () => {
-            const response = await clientAPI.post<BaseResponse>("auth/login", {accountCode,pass});
-            if (response.data.success) {
-                await invalidateAll();
-            
-                await new Promise(resolve => setTimeout(resolve, 0));
-                
-                const role = data.role;
-                const targetRoute = role ? roleRoutes[role] || '/' : '/';
-                goto(targetRoute);
-            } else {
-                apiSuccessFalse.set(response.data.message);
-            }
-        };
 
+    const handleLogin = async () => {
+        const response = await baseCallAPI.post<BaseResponse<{ at: string }>>(
+            "auth/login",
+            { accountCode, pass }
+        );
+        
+        if (response.data.success && response.data.data) {
+            const accessToken = response.data.data.at;
+            AT.set(accessToken);
+            
+            const payloadJson = atob(accessToken.split('.')[1]);
+            const payload = JSON.parse(payloadJson);
+            const role = payload?.role;
+            
+            const targetRoute = roleRoutes[role] || '/';
+            goto(targetRoute);
+        } else apiSuccessFalse.set(response.data.message);
+    };
 </script>
 
 <div class="flex items-center justify-center min-h-screen">
@@ -58,6 +57,10 @@
                 bind:value={pass}
             />
         </label>
-            <button class="btn btn-primary" disabled={!isFormValid} onclick={handleLogin}>Đăng nhập</button>
+        <button
+            class="btn btn-primary"
+            disabled={!isFormValid}
+            onclick={handleLogin}>Đăng nhập</button
+        >
     </div>
 </div>

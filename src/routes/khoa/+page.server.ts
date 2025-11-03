@@ -1,5 +1,4 @@
 import type { PageServerLoad } from "./$types";
-import { baseCallAPI } from "$lib";
 import type { BaseResponse } from "$lib";
 
 export type Student = {
