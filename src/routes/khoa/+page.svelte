@@ -88,6 +88,12 @@
                 <div class="flex flex-col lg:flex-row gap-4">
                     <div class="stats shadow w-full">
                         <div class="stat">
+                            <div class="stat-title">Tổng số thực tập sinh</div>
+                            <div class="stat-value">
+                                {data.departments.length}
+                            </div>
+                        </div>
+                        <div class="stat">
                             <div class="stat-title">Ngừng thực tập</div>
                             <div class="stat-value text-warning">
                                 {data.statusPause}
@@ -97,12 +103,6 @@
                             <div class="stat-title">Đang thực tập</div>
                             <div class="stat-value text-success">
                                 {data.statusActive}
-                            </div>
-                        </div>
-                        <div class="stat">
-                            <div class="stat-title">Số đơn vị</div>
-                            <div class="stat-value">
-                                {data.departments.length}
                             </div>
                         </div>
                     </div>
@@ -524,4 +524,3 @@
         </ul>
     </div>
 </div>
-

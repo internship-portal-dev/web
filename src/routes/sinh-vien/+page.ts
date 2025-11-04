@@ -1,6 +1,5 @@
 import type { PageLoad } from "./$types";
-import {type BaseResponse, loadAPI } from "$lib";
-
+import {type BaseResponse, loadAPI, AT } from "$lib";
 
 type Lecturer = {
   fullName: string;
@@ -41,7 +40,8 @@ type Intern = {
 }
 
 
-export const load: PageLoad = async () => {    
+export const load: PageLoad = async ({parent}) => {    
+  await parent()
     const response = await loadAPI.get<BaseResponse<Intern>>(
         "intern/get-profile",
     );

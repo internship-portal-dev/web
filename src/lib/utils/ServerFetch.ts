@@ -33,7 +33,7 @@ export class ServerFetch {
     };
   }
 
-  private async handleResponse<T>(response: Response): Promise<BaseResponse<T>> {
+  private async handleResponse<T>(response: Response): Promise<BaseResponse<T> & { headers: Headers }> {
     const text = await response.text();
     const data = text ? JSON.parse(text) : null;
 
@@ -48,21 +48,21 @@ export class ServerFetch {
       throw kitError(status, message);
     }
 
-    return data as BaseResponse<T>;
+    return { ...(data as BaseResponse<T>), headers: response.headers };
   }
 
-  private async request<T>(url: string, options: FetchOptions = {}): Promise<BaseResponse<T>> {
+  private async request<T>(url: string, options: FetchOptions = {}): Promise<BaseResponse<T> & { headers: Headers }> {
     const fullUrl = this.buildUrl(url);
     const requestOptions = this.buildRequestOptions(options);
     const response = await this.event.fetch(fullUrl, requestOptions);
     return this.handleResponse<T>(response);
   }
 
-  get<T>(url: string, options?: Omit<FetchOptions, 'method' | 'body'>): Promise<BaseResponse<T>> {
+  get<T>(url: string, options?: Omit<FetchOptions, 'method' | 'body'>): Promise<BaseResponse<T> & { headers: Headers }> {
     return this.request<T>(url, { ...options, method: 'GET' });
   }
 
-  post<T>(url: string, body?: unknown, options?: Omit<FetchOptions, 'method' | 'body'>): Promise<BaseResponse<T>> {
+  post<T>(url: string, body?: unknown, options?: Omit<FetchOptions, 'method' | 'body'>): Promise<BaseResponse<T> & { headers: Headers }> {
     return this.request<T>(url, {
       ...options,
       method: 'POST',
@@ -70,7 +70,7 @@ export class ServerFetch {
     });
   }
 
-  put<T>(url: string, body?: unknown, options?: Omit<FetchOptions, 'method' | 'body'>): Promise<BaseResponse<T>> {
+  put<T>(url: string, body?: unknown, options?: Omit<FetchOptions, 'method' | 'body'>): Promise<BaseResponse<T> & { headers: Headers }> {
     return this.request<T>(url, {
       ...options,
       method: 'PUT',
@@ -78,7 +78,7 @@ export class ServerFetch {
     });
   }
 
-  delete<T>(url: string, options?: Omit<FetchOptions, 'method' | 'body'>): Promise<BaseResponse<T>> {
+  delete<T>(url: string, options?: Omit<FetchOptions, 'method' | 'body'>): Promise<BaseResponse<T> & { headers: Headers }> {
     return this.request<T>(url, { ...options, method: 'DELETE' });
   }
 }

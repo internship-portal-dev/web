@@ -1,19 +1,8 @@
 <script lang="ts">
-
-	type Faculty = { id: number; name: string };
-
-	type PageData = {
-		faculties?: Faculty[];
-		departments?: Department[];
-		positions?: Position[];
-	};
-
-	let { data } = $props() as { data: PageData };
+	let { data } = $props();
 	import { env } from "$env/dynamic/public";
 	import { SubmitForm } from "./api";
-
-	type Department = { id: number; name: string; idFaculty: number | null };
-	type Position = { id: number; name: string; idDepartment: number };
+	import type {Department, Faculty, Position, Response  } from "./+page";
 
 	let selectedFacultyId = $state<number | null>(null);
 	let selectedDepartmentId = $state<number | null>(null);
@@ -37,7 +26,8 @@
 
 		if (selectedFacultyId !== null) {
 			availableDepartments = departments.filter(
-				(d: Department) => d.idFaculty === selectedFacultyId || d.idFaculty === null,
+				(d: Department) =>
+					d.idFaculty === selectedFacultyId || d.idFaculty === null,
 			);
 		} else {
 			availableDepartments = departments.filter(
@@ -286,7 +276,7 @@
 						>
 							<option value={null}>-- Chọn khoa --</option>
 							{#each data.faculties ?? [] as q}
-									<option value={q.id}>{q.name}</option>
+								<option value={q.id}>{q.name}</option>
 							{/each}
 						</select>
 					</div>

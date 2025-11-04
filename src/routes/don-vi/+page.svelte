@@ -1,13 +1,49 @@
 <script lang="ts">
     import { Logout, StudentIdGroup } from "$lib";
-    import type { Student } from "./+page.server";
-    import { APITiepNhan, type NewIntern } from "./api";
+    import type { Student } from "./+page";
+    import {
+        APITiepNhan,
+        type NewIntern,
+        completeEarly,
+        SubmitTimekeeping,
+    } from "./api";
+    import { invalidateAll } from "$app/navigation";
 
-    let { data } = $props();
+    let { data } = $props() as {
+        data: {
+            details?: {
+                students?: Student[];
+                statusActive?: number;
+                statusPause?: number;
+                pageInfo?: {
+                    nextCursor?: string | null;
+                    prevCursor?: string | null;
+                    nextPage?: boolean;
+                    prevPage?: boolean;
+                };
+            };
+            stats?: { total?: number; active?: number; paused?: number };
+        };
+    };
+    data = data ?? {
+        details: {
+            students: [],
+            statusActive: 0,
+            statusPause: 0,
+            pageInfo: {
+                nextCursor: null,
+                prevCursor: null,
+                nextPage: false,
+                prevPage: false,
+            },
+        },
+        stats: { total: 0, active: 0, paused: 0 },
+    };
 
     let modalTimeKeeping: HTMLDialogElement;
     let modalAddAccount: HTMLDialogElement;
     let modalAddItern: HTMLDialogElement;
+    let modalCompleteEarly: HTMLDialogElement;
 
     let keywordSearch = $state("");
     let selectedBatch = $state("all");
@@ -15,14 +51,23 @@
     let selectedPosition = $state("all");
 
     let selectedStudent = $state<Student | null>(null);
+    let selectedCompleteStudent = $state<Student | null>(null);
     let supervisorStudentIds = $state<string[]>([""]);
-    
+
+    let timekeepingDate = $state(new Date().toISOString().slice(0, 10));
+    let timekeepingHours = $state(8);
+
+    let dailyDate = $state(new Date().toISOString().slice(0, 10));
+    let dailyHours = $state<Record<string, number>>({});
+
     let newInterns = $state<NewIntern[]>([]);
     let selectedNewInternIds = $state<string[]>([]);
 
     function selectNewIntern(code: string) {
         if (selectedNewInternIds.includes(code)) {
-            selectedNewInternIds = selectedNewInternIds.filter((c) => c !== code);
+            selectedNewInternIds = selectedNewInternIds.filter(
+                (c) => c !== code,
+            );
         } else {
             selectedNewInternIds = [...selectedNewInternIds, code];
         }
@@ -36,8 +81,8 @@
         }
     }
 
-    const filteredInterns = $derived.by(() => {
-        return data.students?.filter((i: Student) => {
+    const filteredInterns = $derived.by((): Student[] => {
+        return (data.details?.students ?? []).filter((i: Student) => {
             const matchKeyword =
                 i.fullName
                     .toLowerCase()
@@ -57,16 +102,54 @@
         });
     });
 
+    const isBtnAddAccount = $derived(supervisorStudentIds.length > 1);
+
     const showModalTimeKeeping = (student: Student) => {
         selectedStudent = student;
         modalTimeKeeping.showModal();
     };
 
-    const isBtnAddAccount = $derived(supervisorStudentIds.length > 1);
+    const showCompleteEarly = (student: Student) => {
+        selectedCompleteStudent = student;
+        modalCompleteEarly.showModal();
+    };
 
-    const APILogout = async () =>  await Logout();
+    const handleLogout = async () => await Logout();
 
-    const TiepNhan = async () => newInterns = await APITiepNhan();
+    const handleCompleteEarly = async () => {
+        if (!selectedCompleteStudent?.studentCode) return;
+        const response = await completeEarly(
+            selectedCompleteStudent.studentCode,
+        );
+        if (response.success) modalCompleteEarly.close();
+    };
+
+    const handleTimekeeping = async () => {
+        await SubmitTimekeeping({
+            timekeepings: [
+                {
+                    studentCode: selectedStudent!.studentCode,
+                    date: timekeepingDate,
+                    hours: timekeepingHours,
+                },
+            ],
+        });
+        modalTimeKeeping.close();
+    };
+
+    const handleBulkTimekeeping = async () => {
+        const timekeepings = Object.entries(dailyHours)
+            .filter(([_, hours]) => hours > 0)
+            .map(([studentCode, hours]) => ({
+                studentCode,
+                date: dailyDate,
+                hours,
+            }));
+        if (timekeepings.length === 0) return;
+        await SubmitTimekeeping({ timekeepings });
+    };
+
+    const handleTiepNhan = async () => (newInterns = await APITiepNhan());
 </script>
 
 <div class="drawer lg:drawer-open">
@@ -109,19 +192,20 @@
                         <div class="stat">
                             <div class="stat-title">Tổng số thực tập sinh</div>
                             <div class="stat-value">
-                               {(data.statusActive ?? 0) + (data.statusPause ?? 0)}
+                                {(data.stats?.active ?? 0) +
+                                    (data.stats?.paused ?? 0)}
                             </div>
                         </div>
                         <div class="stat">
                             <div class="stat-title">Đang thực tập</div>
                             <div class="stat-value text-success">
-                                {data.statusActive}
+                                {data.stats?.active}
                             </div>
                         </div>
                         <div class="stat">
                             <div class="stat-title">Tạm ngừng</div>
                             <div class="stat-value text-warning">
-                                {data.statusPause}
+                                {data.stats?.paused}
                             </div>
                         </div>
                     </div>
@@ -178,7 +262,7 @@
                                         <option value="all"
                                             >Vị trí: Tất cả</option
                                         >
-                                        {#each Array.from(new Set(data.students?.map((s: Student) => s.position))) as i}
+                                        {#each Array.from(new Set((data.details?.students ?? []).map((s: Student) => s.position))) as i}
                                             <option>{i}</option>
                                         {/each}
                                     </select>
@@ -254,6 +338,10 @@
                                                         <button
                                                             class="btn btn-outline btn-xs"
                                                             aria-label="hoàn thành sớm"
+                                                            onclick={() =>
+                                                                showCompleteEarly(
+                                                                    i,
+                                                                )}
                                                         >
                                                             <svg
                                                                 xmlns="http://www.w3.org/2000/svg"
@@ -308,12 +396,43 @@
                         </div>
                     </div>
                 </div>
-                <div class="flex justify-center">
-                    <div class="join">
-                        <button class="join-item btn">«</button>
-                        <button class="join-item btn">Page 22</button>
-                        <button class="join-item btn">»</button>
-                    </div>
+                <div class="flex justify-center mt-4">
+                    {#if data.details?.pageInfo}
+                        <div class="btn-group">
+                            {#if data.details.pageInfo.prevCursor}
+                                <a
+                                    class="btn"
+                                    href={"?cursor=" +
+                                        encodeURIComponent(
+                                            data.details.pageInfo.prevCursor,
+                                        )}
+                                    aria-label="Prev page">« Prev</a
+                                >
+                            {:else}
+                                <button
+                                    class="btn btn-disabled"
+                                    disabled
+                                    aria-label="Prev page">« Prev</button
+                                >
+                            {/if}
+                            {#if data.details.pageInfo.nextCursor}
+                                <a
+                                    class="btn"
+                                    href={"?cursor=" +
+                                        encodeURIComponent(
+                                            data.details.pageInfo.nextCursor,
+                                        )}
+                                    aria-label="Next page">Next »</a
+                                >
+                            {:else}
+                                <button
+                                    class="btn btn-disabled"
+                                    disabled
+                                    aria-label="Next page">Next »</button
+                                >
+                            {/if}
+                        </div>
+                    {/if}
                 </div>
             </div>
             <div class="peer-checked:hidden hidden"></div>
@@ -380,9 +499,7 @@
                                     type="date"
                                     class="input input-bordered"
                                     max={new Date().toISOString().slice(0, 10)}
-                                    value={new Date()
-                                        .toISOString()
-                                        .slice(0, 10)}
+                                    bind:value={dailyDate}
                                 />
                             </div>
                             <button class="btn btn-primary"
@@ -399,7 +516,7 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    {#each data.students as i}
+                                    {#each data.details?.students ?? [] as i}
                                         <tr>
                                             <td>{i.fullName}</td>
                                             <td>{i.studentCode}</td>
@@ -407,15 +524,30 @@
                                                 <select
                                                     class="select select-bordered select-sm w-32"
                                                     aria-label="Giờ"
+                                                    bind:value={
+                                                        dailyHours[
+                                                            i.studentCode
+                                                        ]
+                                                    }
                                                 >
-                                                    <option>1h</option>
-                                                    <option>2h</option>
-                                                    <option>3h</option>
-                                                    <option>4h</option>
-                                                    <option>5h</option>
-                                                    <option>6h</option>
-                                                    <option>7h</option>
-                                                    <option>8h</option>
+                                                    <option value={0}>0h</option
+                                                    >
+                                                    <option value={1}>1h</option
+                                                    >
+                                                    <option value={2}>2h</option
+                                                    >
+                                                    <option value={3}>3h</option
+                                                    >
+                                                    <option value={4}>4h</option
+                                                    >
+                                                    <option value={5}>5h</option
+                                                    >
+                                                    <option value={6}>6h</option
+                                                    >
+                                                    <option value={7}>7h</option
+                                                    >
+                                                    <option value={8}>8h</option
+                                                    >
                                                 </select>
                                             </td>
                                         </tr>
@@ -424,7 +556,9 @@
                             </table>
                         </div>
                         <div class="card-actions justify-end">
-                            <button class="btn btn-primary"
+                            <button
+                                class="btn btn-primary"
+                                onclick={handleBulkTimekeeping}
                                 >Lưu chấm giờ</button
                             >
                         </div>
@@ -439,7 +573,7 @@
                 name="my_tabs"
                 id="tab-intern"
                 class="peer hidden"
-                onclick={TiepNhan} 
+                onclick={handleTiepNhan}
             />
             <div class="peer-checked:flex hidden flex-col p-4 gap-6">
                 <div class="flex items-center justify-between lg:hidden">
@@ -469,61 +603,81 @@
                     <div class="card-body">
                         <div class="flex items-center justify-between w-full">
                             <div class="flex items-center gap-2">
-                                <button class="btn btn-primary">Tiếp nhận</button>
+                                <button class="btn btn-primary"
+                                    >Tiếp nhận</button
+                                >
                                 <button class="btn btn-error">Từ chối</button>
                             </div>
                             <div class="flex items-center">
-                                    <div class="badge badge-primary">Đã chọn {selectedNewInternIds.length}</div>
+                                <div class="badge badge-primary">
+                                    Đã chọn {selectedNewInternIds.length}
+                                </div>
                             </div>
                         </div>
-                        
 
                         <div class="overflow-x-auto mt-4">
-                                <table class="table">
-                                    <thead>
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th class="w-8">
+                                            <input
+                                                type="checkbox"
+                                                class="checkbox"
+                                                checked={selectedNewInternIds.length ===
+                                                    newInterns.length &&
+                                                    newInterns.length > 0}
+                                                onchange={selectAllNewInterns}
+                                                aria-label="Chọn tất cả"
+                                            />
+                                        </th>
+                                        <th>Sinh viên</th>
+                                        <th>Khoa</th>
+                                        <th>Đơn vị</th>
+                                        <th>Vị trí</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {#each newInterns as p (p.studentCode)}
                                         <tr>
-                                            <th class="w-8">
+                                            <td>
                                                 <input
                                                     type="checkbox"
                                                     class="checkbox"
-                                                    checked={selectedNewInternIds.length === newInterns.length && newInterns.length > 0}
-                                                    onchange={selectAllNewInterns}
-                                                    aria-label="Chọn tất cả"
+                                                    checked={selectedNewInternIds.includes(
+                                                        p.studentCode,
+                                                    )}
+                                                    onchange={() =>
+                                                        selectNewIntern(
+                                                            p.studentCode,
+                                                        )}
+                                                    aria-label={`Chọn ${p.fullName}`}
                                                 />
-                                            </th>
-                                            <th>Sinh viên</th>
-                                            <th>Khoa</th>
-                                            <th>Đơn vị</th>
-                                            <th>Vị trí</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {#each newInterns as p (p.studentCode)}
-                                            <tr>
-                                                <td>
-                                                    <input
-                                                        type="checkbox"
-                                                        class="checkbox"
-                                                        checked={selectedNewInternIds.includes(p.studentCode)}
-                                                        onchange={() => selectNewIntern(p.studentCode)}
-                                                        aria-label={`Chọn ${p.fullName}`}
-                                                    />
-                                                </td>
-                                                <td>
-                                                    <div class="flex items-center gap-3">
-                                                        <div>
-                                                            <div class="font-medium">{p.fullName}</div>
-                                                            <div class="text-sm opacity-70">{p.studentCode}</div>
+                                            </td>
+                                            <td>
+                                                <div
+                                                    class="flex items-center gap-3"
+                                                >
+                                                    <div>
+                                                        <div
+                                                            class="font-medium"
+                                                        >
+                                                            {p.fullName}
+                                                        </div>
+                                                        <div
+                                                            class="text-sm opacity-70"
+                                                        >
+                                                            {p.studentCode}
                                                         </div>
                                                     </div>
-                                                </td>
-                                                <td>{p.faculty}</td>
-                                                <td>{p.department}</td>
-                                                <td>{p.position}</td>
-                                            </tr>
-                                        {/each}
-                                    </tbody>
-                                </table>
+                                                </div>
+                                            </td>
+                                            <td>{p.faculty}</td>
+                                            <td>{p.department}</td>
+                                            <td>{p.position}</td>
+                                        </tr>
+                                    {/each}
+                                </tbody>
+                            </table>
                         </div>
                     </div>
                 </div>
@@ -532,7 +686,10 @@
     </div>
 
     <div class="drawer-side">
-        <label for="donvi-drawer" aria-label="close sidebar" class="drawer-overlay"
+        <label
+            for="donvi-drawer"
+            aria-label="close sidebar"
+            class="drawer-overlay"
         ></label>
         <ul
             class="menu bg-base-200 text-base-content min-h-full w-80 p-4 h-full flex flex-col"
@@ -607,7 +764,7 @@
                 <button
                     type="button"
                     class="flex items-center gap-3 p-3 rounded-lg hover:bg-red-100 text-red-600 hover:text-red-700"
-                    onclick={APILogout}
+                    onclick={handleLogout}
                 >
                     <svg
                         xmlns="http://www.w3.org/2000/svg"
@@ -633,6 +790,10 @@
 <dialog class="modal" bind:this={modalTimeKeeping}>
     <div class="modal-box w-11/12 max-w-xl">
         <h3 class="font-bold text-lg">Chấm giờ</h3>
+        <p class="py-4">
+            <strong>{selectedStudent?.fullName}</strong>
+        </p>
+
         <div class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
             <div class="form-control">
                 <label class="label" for="tk-date"
@@ -643,14 +804,18 @@
                     type="date"
                     class="input input-bordered"
                     max={new Date().toISOString().slice(0, 10)}
-                    value={new Date().toISOString().slice(0, 10)}
+                    bind:value={timekeepingDate}
                 />
             </div>
             <div class="form-control">
                 <label class="label" for="tk-hours"
                     ><span class="label-text">Số giờ</span></label
                 >
-                <select id="tk-hours" class="select select-bordered">
+                <select
+                    id="tk-hours"
+                    class="select select-bordered"
+                    bind:value={timekeepingHours}
+                >
                     {#each Array(8) as _, idx}
                         <option value={idx + 1}>{idx + 1} giờ</option>
                     {/each}
@@ -658,7 +823,29 @@
             </div>
         </div>
         <div class="modal-action">
-            <button class="btn btn-primary">Lưu</button>
+            <button class="btn btn-primary" onclick={handleTimekeeping}
+                >Lưu</button
+            >
+            <form method="dialog">
+                <button class="btn">Hủy</button>
+            </form>
+        </div>
+    </div>
+</dialog>
+
+<dialog class="modal" bind:this={modalCompleteEarly}>
+    <div class="modal-box w-11/12 max-w-md">
+        <h3 class="font-bold text-lg">Xác nhận hoàn thành sớm</h3>
+        <p class="py-4">
+            Bạn có chắc muốn đánh dấu <strong
+                >{selectedCompleteStudent?.fullName}</strong
+            >
+            ({selectedCompleteStudent?.studentCode}) là hoàn thành sớm?
+        </p>
+        <div class="modal-action">
+            <button class="btn btn-primary" onclick={handleCompleteEarly}
+                >Hoàn thành sớm</button
+            >
             <form method="dialog">
                 <button class="btn">Hủy</button>
             </form>

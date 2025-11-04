@@ -1,74 +1,75 @@
 import type { PageLoad } from "./$types";
+import { loadAPI, type BaseResponse } from "$lib";
 import { env } from "$env/dynamic/public";
-import { baseCallAPI } from "$lib";
-import type { BaseResponse } from "$lib";
 
 export type Student = {
-  fullName: string;
-  studentCode: string;
-  class: string;
-  phoneNumber: string;
-  email: string;
-  idCard: string
-  isFirst: boolean
-  faculty: string;
-  department: string;
-  position: string;
-  batch: string;
-  hoursTotals: number;
-  hoursThisMonth: number;
-  status: "active" | "paused" | "done";
+	fullName: string;
+	studentCode: string;
+	class: string;
+	phoneNumber: string;
+	email: string;
+	idCard: string;
+	isFirst: boolean;
+	faculty: string;
+	department: string;
+	position: string;
+	batch: string;
+	hoursTotals: number;
+	hoursThisMonth: number;
+	status: "active" | "paused" | "done";
 }
 
 type PageInfo = {
-  nextCursor: string | null,
-  prevCursor: string | null,
-  nextPage: boolean,
-  prevPage: boolean,
+	nextCursor: string | null,
+	prevCursor: string | null,
+	nextPage: boolean,
+	prevPage: boolean,
 }
 
-type Response = {
-  statusActive: number;
-  statusPause: number;
-  pageInfo: PageInfo,
-  students: Student[];
+type ResponseDetails = {
+	statusActive: number;
+	statusPause: number;
+	pageInfo: PageInfo,
+	students: Student[];
 }
 
-export const load: PageLoad = async () => {
-    try {
-        const limit = env.PUBLIC_VITE_LIMIT_PAGINATION;
-        const response = await baseCallAPI.get<BaseResponse<Response>>(
-            `department/get-detail-intern?limit=${limit}&type=donvi`
-        );
+type ResponseStats = {
+	total: number;
+	active: number;
+	paused: number
+}
 
-        if(response.data.success && response.data.data) {
-            return response.data.data;
-        }
+export const load: PageLoad = async ({ parent }) => {
+	await parent();
 
-        return { 
-            error: response.data.message,
-            statusActive: 0,
-            statusPause: 0,
-            pageInfo: {
-                nextCursor: null,
-                prevCursor: null,
-                nextPage: false,
-                prevPage: false
-            },
-            students: []
-        };
-    } catch (error) {
-        return { 
-            error: "Không thể tải thông tin đơn vị",
-            statusActive: 0,
-            statusPause: 0,
-            pageInfo: {
-                nextCursor: null,
-                prevCursor: null,
-                nextPage: false,
-                prevPage: false
-            },
-            students: []
-        };
-    }
+	const limit = env.PUBLIC_VITE_LIMIT_PAGINATION;
+	const response_details = await loadAPI.get<BaseResponse<ResponseDetails>>(
+		`intern/get-details-intern?limit=${limit}&type=donvi`);
+	const response_stats = await loadAPI.get<BaseResponse<ResponseStats>>(`intern/get-stats?type=donvi`)
+
+	if (response_details.data.success && response_details.data.data
+		&& response_stats.data.success && response_stats.data.data)
+		return {
+			details: response_details.data.data,
+			stats: response_stats.data.data
+		}
+
+	return {
+		details: {
+			statusActive: 0,
+			statusPause: 0,
+			pageInfo: {
+				nextCursor: null,
+				prevCursor: null,
+				nextPage: false,
+				prevPage: false
+			},
+			students: []
+		},
+		stats: {
+			total: 0,
+			active: 0,
+			paused: 0
+		}
+	};
 }

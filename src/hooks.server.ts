@@ -27,9 +27,9 @@ export const handle: Handle = async ({ event, resolve }) => {
   event.locals.serverFetch = serverFetch;
 
   const rfCookie = cookies.get('mjdwuw');
-  
-  if (!rfCookie && url.pathname !== '/') throw redirect(303, '/');
-  
+
+  // if (!rfCookie && url.pathname !== '/') throw redirect(303, '/');
+
   if (rfCookie) {
     const response = await serverFetch.post<TokenResponse>('auth/get-token', {},
       {
@@ -39,6 +39,28 @@ export const handle: Handle = async ({ event, resolve }) => {
       }
     );
     if (response.success && response.data?.at) {
+
+      const rawSetCookie = response.headers.get('set-cookie');
+      if (rawSetCookie) {
+        const cookieArray = rawSetCookie.split(',');
+        const age = 7 * 24 * 60 * 60;
+
+        cookieArray.forEach((cookieStr: string) => {
+          const [cookiePart] = cookieStr.split(';');
+          const [name, value] = cookiePart.split('=');
+
+          if (name && value) {
+            cookies.set(name.trim(), value.trim(), {
+              httpOnly: true,
+              maxAge: age,
+              secure: true,
+              sameSite: 'lax',
+              path: '/'
+            });
+          }
+        });
+      }
+
       const accessToken = response.data.at;
       const payloadJson = Buffer.from(accessToken.split('.')[1], 'base64').toString('utf-8');
       const payload = JSON.parse(payloadJson);
@@ -52,13 +74,13 @@ export const handle: Handle = async ({ event, resolve }) => {
       const routeEntry = Object.entries(protectedRoutes).find(([route]) =>
         url.pathname.startsWith(route)
       );
-      
+
       if (routeEntry) {
         const requiredRoles = routeEntry[1];
-        if (userRole && !requiredRoles.includes(userRole)) throw error(403);
+        if (userRole && !requiredRoles.includes(userRole)) throw error(403, 'Không có quyền truy cập');
       }
     } else {
-      cookies.delete('mjdwuw', { path: '/' });
+      // cookies.delete('mjdwuw', { path: '/' });
       throw redirect(303, '/');
     }
   }

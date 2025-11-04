@@ -5,5 +5,5 @@ export {default as ModalErrorAPI} from "./components/ModalErrorAPI.svelte";
 export {default as StudentIdGroup} from './components/StudentIdGroup.svelte'
 export {default as Loading} from './components/Loading.svelte'
 export {default as NotiSuccess} from './components/NotiSuccess.svelte'
-export { baseCallAPI, loadAPI } from '../hooks.client';
+export { baseCallAPI, loadAPI } from './utils/clientFetch';
 

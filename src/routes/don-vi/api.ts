@@ -1,4 +1,4 @@
-import { baseCallAPI } from "$lib";
+import { baseCallAPI, apiSuccessFalse, apiSuccessTrue } from "$lib";
 import type { BaseResponse } from "$lib";
 
 export type NewIntern = {
@@ -9,14 +9,30 @@ export type NewIntern = {
     position: string
 }
 
+export type Timekeeping = {
+    studentCode: string;
+    date: string;
+    hours: number;
+}
+
+export type TimekeepingRequest = {
+    timekeepings: Timekeeping[];
+}
 export async function approveIntern(studentCode: string): Promise<BaseResponse> {
-    const response = await baseCallAPI.post("/intern/approve", { studentCode });
+    const response = await baseCallAPI.post("intern/approve", { studentCode });
+    return response.data;
+}
+
+
+export async function completeEarly(studentCode: string): Promise<BaseResponse> {
+    const response = await baseCallAPI.patch('intern/complete-early', { studentCode });
+    if (!response.data.success) apiSuccessFalse.set(response.data.message)
+        else apiSuccessTrue.set(response.data.message);
     return response.data;
 }
 
 
 export async function APITiepNhan() : Promise<NewIntern[]> {
-
 
     const mockData: NewIntern[] = [
         {
@@ -56,6 +72,15 @@ export async function APITiepNhan() : Promise<NewIntern[]> {
         }
     ]
     return Promise.resolve(mockData)
+}
+
+
+export const SubmitTimekeeping = async (data: TimekeepingRequest): Promise<BaseResponse> => {
+    const response = await baseCallAPI.post<BaseResponse>("intern/timekeeping", data);
+
+    if (!response.data.success) apiSuccessFalse.set(response.data.message)
+    else apiSuccessTrue.set(response.data.message);
+    return response.data;
 }
 
 

@@ -1,10 +1,9 @@
 <script lang="ts">
   import "../app.css";
-  import { AT, ModalErrorAPI, Loading, NotiSuccess } from "$lib";
+  import { ModalErrorAPI, Loading, NotiSuccess } from "$lib";
   import { onMount } from "svelte";
 
-  let { children, data } = $props();
-  $effect(() =>  AT.set(data.at || null));
+  let { children } = $props();
   
   onMount(() => {
     const loader = document.getElementById('initial-loader');

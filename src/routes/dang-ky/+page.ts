@@ -2,24 +2,24 @@ import type { PageLoad } from "./$types";
 import { loadAPI } from "$lib";
 import type { BaseResponse } from "$lib";
 
-type Department = {
+export type Department = {
 	id: number;
 	name: string;
 	idFaculty: number | null;
 }
 
-type Faculty = {
+export type Faculty = {
 	id: number;
 	name: string;
 }
 
-type Position = {
+export type Position = {
 	id: number;
 	name: string;
 	idDepartment: number;
 }
 
-type Response = {
+export type Response = {
 	faculties: Faculty[];
 	departments: Department[];
 	positions: Position[];
