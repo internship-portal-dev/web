@@ -15,7 +15,6 @@ export type Student = {
 	position: string;
 	batch: string;
 	hoursTotals: number;
-	hoursThisMonth: number;
 	status: "active" | "paused" | "done";
 }
 
@@ -43,9 +42,8 @@ export const load: PageLoad = async ({ parent }) => {
 	await parent();
 
 	const limit = env.PUBLIC_VITE_LIMIT_PAGINATION;
-	const response_details = await loadAPI.get<BaseResponse<ResponseDetails>>(
-		`intern/get-details-intern?limit=${limit}&type=donvi`);
-	const response_stats = await loadAPI.get<BaseResponse<ResponseStats>>(`intern/get-stats?type=donvi`)
+	const response_details = await loadAPI.get<BaseResponse<ResponseDetails>>("intern/get-details-intern", { params: { limit, type: "donvi" } });
+	const response_stats = await loadAPI.get<BaseResponse<ResponseStats>>("intern/get-stats", { params: { type: "donvi" } })
 
 	if (response_details.data.success && response_details.data.data
 		&& response_stats.data.success && response_stats.data.data)

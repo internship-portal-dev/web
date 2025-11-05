@@ -1,30 +1,31 @@
 <script lang="ts">
     import { Logout, StudentIdGroup } from "$lib";
-    import type { Student } from "./+page";
+    import type { InternDetail } from "./api";
     import {
         APITiepNhan,
         type NewIntern,
         completeEarly,
         SubmitTimekeeping,
+        SearchInterns,
     } from "./api";
     import { invalidateAll } from "$app/navigation";
 
-    let { data } = $props() as {
-        data: {
-            details?: {
-                students?: Student[];
-                statusActive?: number;
-                statusPause?: number;
-                pageInfo?: {
-                    nextCursor?: string | null;
-                    prevCursor?: string | null;
-                    nextPage?: boolean;
-                    prevPage?: boolean;
-                };
+    type PageData = {
+        details?: {
+            students?: InternDetail[];
+            statusActive?: number;
+            statusPause?: number;
+            pageInfo?: {
+                nextCursor?: string | null;
+                prevCursor?: string | null;
+                nextPage?: boolean;
+                prevPage?: boolean;
             };
-            stats?: { total?: number; active?: number; paused?: number };
         };
+        stats?: { total?: number; active?: number; paused?: number };
     };
+
+    let { data }: { data: PageData } = $props();
     data = data ?? {
         details: {
             students: [],
@@ -50,8 +51,8 @@
     let selectedStatus = $state("all");
     let selectedPosition = $state("all");
 
-    let selectedStudent = $state<Student | null>(null);
-    let selectedCompleteStudent = $state<Student | null>(null);
+    let selectedStudent = $state<InternDetail | null>(null);
+    let selectedCompleteStudent = $state<InternDetail | null>(null);
     let supervisorStudentIds = $state<string[]>([""]);
 
     let timekeepingDate = $state(new Date().toISOString().slice(0, 10));
@@ -62,6 +63,9 @@
 
     let newInterns = $state<NewIntern[]>([]);
     let selectedNewInternIds = $state<string[]>([]);
+
+    let searchResults = $state<InternDetail[]>([]);
+    let abortController: AbortController | null = null;
 
     function selectNewIntern(code: string) {
         if (selectedNewInternIds.includes(code)) {
@@ -81,35 +85,22 @@
         }
     }
 
-    const filteredInterns = $derived.by((): Student[] => {
-        return (data.details?.students ?? []).filter((i: Student) => {
-            const matchKeyword =
-                i.fullName
-                    .toLowerCase()
-                    .includes(keywordSearch.toLowerCase()) ||
-                i.studentCode
-                    .toLowerCase()
-                    .includes(keywordSearch.toLowerCase());
-
-            const matchBatch =
-                selectedBatch === "all" || i.batch === selectedBatch;
-            const matchStatus =
-                selectedStatus === "all" || i.status === selectedStatus;
-            const matchPosition =
-                selectedPosition === "all" || i.position === selectedPosition;
-
-            return matchKeyword && matchBatch && matchStatus && matchPosition;
-        });
+    const displayedInterns = $derived.by((): InternDetail[] => {
+        if (keywordSearch.trim() || selectedStatus !== "all" || selectedPosition !== "all") {
+            return searchResults;
+        } else {
+            return data.details?.students ?? [];
+        }
     });
 
     const isBtnAddAccount = $derived(supervisorStudentIds.length > 1);
 
-    const showModalTimeKeeping = (student: Student) => {
+    const showModalTimeKeeping = (student: InternDetail) => {
         selectedStudent = student;
         modalTimeKeeping.showModal();
     };
 
-    const showCompleteEarly = (student: Student) => {
+    const showCompleteEarly = (student: InternDetail) => {
         selectedCompleteStudent = student;
         modalCompleteEarly.showModal();
     };
@@ -148,6 +139,30 @@
         if (timekeepings.length === 0) return;
         await SubmitTimekeeping({ timekeepings });
     };
+
+    const debouncedSearch = (() => {
+        let timeout: ReturnType<typeof setTimeout>;
+        return async (keyword: string, status: string, position: string) => {
+            clearTimeout(timeout);
+            if (abortController) abortController.abort();
+            abortController = new AbortController();
+            timeout = setTimeout(async () => {
+                const params: any = { keyword, type: "donvi" };
+                if (status !== "all") params.status = status;
+                if (position !== "all") params.position = position;
+                const result = await SearchInterns(params, abortController!.signal);
+                if (result.success && result.data) {
+                    searchResults = result.data.students;
+                } else {
+                    searchResults = [];
+                }
+            }, 500);
+        };
+    })();
+
+    $effect(() => {
+        debouncedSearch(keywordSearch, selectedStatus, selectedPosition);
+    });
 
     const handleTiepNhan = async () => (newInterns = await APITiepNhan());
 </script>
@@ -288,7 +303,7 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    {#each filteredInterns as i}
+                                    {#each displayedInterns as i}
                                         <tr>
                                             <td>
                                                 <div

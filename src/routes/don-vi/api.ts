@@ -9,30 +9,66 @@ export type NewIntern = {
     position: string
 }
 
-export type Timekeeping = {
+export type InternDetail = {
+    fullName: string;
+    studentCode: string;
+    class: string;
+    phoneNumber: string;
+    email: string;
+    idCard: string;
+    isFirst: boolean;
+    faculty: string;
+    department: string;
+    position: string;
+    batch: string;
+    hoursTotals: number;
+    status: "active" | "paused" | "done";
+}
+
+type Timekeeping = {
     studentCode: string;
     date: string;
     hours: number;
 }
 
-export type TimekeepingRequest = {
+
+
+
+
+
+type TimekeepingRequest = {
     timekeepings: Timekeeping[];
 }
+
+type SearchInternsRequest = {
+    keyword?: string;
+    type: string;
+    status?: string;
+    position?: string;
+}
+
+
+
+type SearchInternsResponse = {
+    students: InternDetail[];
+}
+
+
+
+
 export async function approveIntern(studentCode: string): Promise<BaseResponse> {
     const response = await baseCallAPI.post("intern/approve", { studentCode });
     return response.data;
 }
 
-
 export async function completeEarly(studentCode: string): Promise<BaseResponse> {
     const response = await baseCallAPI.patch('intern/complete-early', { studentCode });
     if (!response.data.success) apiSuccessFalse.set(response.data.message)
-        else apiSuccessTrue.set(response.data.message);
+    else apiSuccessTrue.set(response.data.message);
     return response.data;
 }
 
-
-export async function APITiepNhan() : Promise<NewIntern[]> {
+export async function APITiepNhan(): Promise<NewIntern[]> {
 
     const mockData: NewIntern[] = [
         {
@@ -74,7 +110,6 @@ export async function APITiepNhan() : Promise<NewIntern[]> {
     return Promise.resolve(mockData)
 }
 
-
 export const SubmitTimekeeping = async (data: TimekeepingRequest): Promise<BaseResponse> => {
     const response = await baseCallAPI.post<BaseResponse>("intern/timekeeping", data);
 
@@ -83,4 +118,11 @@ export const SubmitTimekeeping = async (data: TimekeepingRequest): Promise<BaseR
     return response.data;
 }
 
+export const SearchInterns = async (data: SearchInternsRequest, signal?: AbortSignal): Promise<BaseResponse<SearchInternsResponse>> => {
+    const response = await baseCallAPI.get<BaseResponse<SearchInternsResponse>>("intern/search-intern", { params: data, signal });
+
+    if (!response.data.success) apiSuccessFalse.set(response.data.message)
+    else apiSuccessTrue.set(response.data.message);
+    return response.data;
+}
 
