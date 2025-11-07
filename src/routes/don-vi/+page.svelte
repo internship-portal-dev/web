@@ -6,7 +6,9 @@
         type NewIntern,
         completeEarly,
         SubmitTimekeeping,
-        SearchInterns,
+        FilterInterns,
+        ExportInterns,
+        AddSupervisor,
     } from "./api";
     import { invalidateAll } from "$app/navigation";
 
@@ -147,24 +149,49 @@
             if (abortController) abortController.abort();
             abortController = new AbortController();
             timeout = setTimeout(async () => {
-                const params: any = { keyword, type: "donvi" };
+                const params: any = { keyword, type: "donvi", limit: 1000 };
                 if (status !== "all") params.status = status;
                 if (position !== "all") params.position = position;
-                const result = await SearchInterns(params, abortController!.signal);
+                const result = await FilterInterns(params, abortController!.signal);
                 if (result.success && result.data) {
                     searchResults = result.data.students;
                 } else {
                     searchResults = [];
                 }
-            }, 500);
+            }, 1000);
         };
     })();
 
     $effect(() => {
-        debouncedSearch(keywordSearch, selectedStatus, selectedPosition);
+        if (keywordSearch.trim() || selectedStatus !== "all" || selectedPosition !== "all") {
+            debouncedSearch(keywordSearch, selectedStatus, selectedPosition);
+        } else {
+            searchResults = [];
+        }
     });
 
     const handleTiepNhan = async () => (newInterns = await APITiepNhan());
+
+    const handleExport = async () => {
+            const blob = await ExportInterns();
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+    };
+
+    const handleAddSupervisor = async () => {
+        if (supervisorStudentIds.length <= 1) return;
+
+        const response = await AddSupervisor(supervisorStudentIds);
+        if (response.success) {
+            modalAddAccount.close();
+            supervisorStudentIds = [""];
+        }
+    };
 </script>
 
 <div class="drawer lg:drawer-open">
@@ -277,7 +304,7 @@
                                         <option value="all"
                                             >Vị trí: Tất cả</option
                                         >
-                                        {#each Array.from(new Set((data.details?.students ?? []).map((s: Student) => s.position))) as i}
+                                        {#each Array.from(new Set((data.details?.students ?? []).map((s: InternDetail) => s.position))) as i}
                                             <option>{i}</option>
                                         {/each}
                                     </select>
@@ -487,7 +514,7 @@
                 <div class="card bg-base-100 shadow">
                     <div class="card-body">
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <button class="btn btn-outline"
+                            <button class="btn btn-outline" onclick={handleExport}
                                 >Xuất danh sách thực tập sinh</button
                             >
                             <button
@@ -879,7 +906,7 @@
             />
         </div>
         <div class="modal-action">
-            <button class="btn btn-primary" disabled={!isBtnAddAccount}
+            <button class="btn btn-primary" disabled={!isBtnAddAccount} onclick={handleAddSupervisor}
                 >Tạo tài khoản</button
             >
             <form method="dialog">

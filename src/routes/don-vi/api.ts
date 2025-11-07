@@ -31,7 +31,12 @@ type Timekeeping = {
     hours: number;
 }
 
-
+type PageInfo = {
+	nextCursor: string | null,
+	prevCursor: string | null,
+	nextPage: boolean,
+	prevPage: boolean,
+}
 
 
 
@@ -40,17 +45,21 @@ type TimekeepingRequest = {
     timekeepings: Timekeeping[];
 }
 
-type SearchInternsRequest = {
+type FilterInternsRequest = {
     keyword?: string;
     type: string;
     status?: string;
     position?: string;
+    pageinfo: PageInfo
 }
 
 
 
-type SearchInternsResponse = {
+
+
+type FilterInternsResponse = {
     students: InternDetail[];
+    pageinfo: PageInfo
 }
 
 
@@ -118,11 +127,27 @@ export const SubmitTimekeeping = async (data: TimekeepingRequest): Promise<BaseR
     return response.data;
 }
 
-export const SearchInterns = async (data: SearchInternsRequest, signal?: AbortSignal): Promise<BaseResponse<SearchInternsResponse>> => {
-    const response = await baseCallAPI.get<BaseResponse<SearchInternsResponse>>("intern/search-intern", { params: data, signal });
+export const FilterInterns = async (data: FilterInternsRequest, signal?: AbortSignal): Promise<BaseResponse<FilterInternsResponse>> => {
+    const response = await baseCallAPI.get<BaseResponse<FilterInternsResponse>>("intern/filter-intern", { params: data, signal });
 
     if (!response.data.success) apiSuccessFalse.set(response.data.message)
     else apiSuccessTrue.set(response.data.message);
     return response.data;
 }
 
+export const ExportInterns = async (): Promise<Blob> => {
+    const response = await baseCallAPI.get("intern/export", {
+        params: { type: "donvi" },
+        responseType: 'blob'
+    });
+
+    return response.data;
+}
+
+export const AddSupervisor = async (studentcode: string[]) : Promise<BaseResponse> => {
+    const response = await baseCallAPI.post("account/add-supervisor",studentcode)
+
+    if (!response.data.success) apiSuccessFalse.set(response.data.message)
+    else apiSuccessTrue.set(response.data.message);
+    return response.data;
+}
