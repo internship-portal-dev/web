@@ -55,7 +55,6 @@ baseCallAPI.interceptors.response.use(
     isLoading.set(false);
 
     if (axios.isCancel(error)) {
-      console.log('Request cancelled:', error.message);
       return Promise.reject({ cancelled: true, message: error.message });
     }
 

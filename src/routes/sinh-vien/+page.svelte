@@ -62,7 +62,7 @@
     const handleAddSeminar = async () => {
         const response = await AddSeminar({
             ...seminarForm,
-            studentCodeGroup: studentIds.filter(id => id.trim() !== ""),
+            studentCodeGroup: studentIds,
         });
         
         if (response.success) {

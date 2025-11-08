@@ -145,7 +145,7 @@ export const ExportInterns = async (): Promise<Blob> => {
 }
 
 export const AddSupervisor = async (studentcode: string[]) : Promise<BaseResponse> => {
-    const response = await baseCallAPI.post("account/add-supervisor",studentcode)
+    const response = await baseCallAPI.post("account/add-supervisor", { StudentCode: studentcode })
 
     if (!response.data.success) apiSuccessFalse.set(response.data.message)
     else apiSuccessTrue.set(response.data.message);

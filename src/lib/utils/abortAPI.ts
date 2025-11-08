@@ -349,7 +349,6 @@ export function usePollingAPI(intervalMs: number = 5000) {
         callback(response.data);
       } catch (error: any) {
         if (!axios.isCancel(error) && !error?.cancelled) {
-          console.error('Polling error:', error);
         }
       }
     };

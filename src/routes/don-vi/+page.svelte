@@ -1,6 +1,5 @@
 <script lang="ts">
-    import { Logout, StudentIdGroup } from "$lib";
-    import type { InternDetail } from "./api";
+    import { Logout, StudentIdGroup, apiSuccessFalse } from "$lib";
     import {
         APITiepNhan,
         type NewIntern,
@@ -9,6 +8,7 @@
         FilterInterns,
         ExportInterns,
         AddSupervisor,
+        type InternDetail
     } from "./api";
     import { invalidateAll } from "$app/navigation";
 
@@ -88,14 +88,18 @@
     }
 
     const displayedInterns = $derived.by((): InternDetail[] => {
-        if (keywordSearch.trim() || selectedStatus !== "all" || selectedPosition !== "all") {
+        if (
+            keywordSearch.trim() ||
+            selectedStatus !== "all" ||
+            selectedPosition !== "all"
+        ) {
             return searchResults;
         } else {
             return data.details?.students ?? [];
         }
     });
 
-    const isBtnAddAccount = $derived(supervisorStudentIds.length > 1);
+    const isBtnAddSupervisor = $derived(supervisorStudentIds.length > 1);
 
     const showModalTimeKeeping = (student: InternDetail) => {
         selectedStudent = student;
@@ -152,7 +156,10 @@
                 const params: any = { keyword, type: "donvi", limit: 1000 };
                 if (status !== "all") params.status = status;
                 if (position !== "all") params.position = position;
-                const result = await FilterInterns(params, abortController!.signal);
+                const result = await FilterInterns(
+                    params,
+                    abortController!.signal,
+                );
                 if (result.success && result.data) {
                     searchResults = result.data.students;
                 } else {
@@ -163,7 +170,11 @@
     })();
 
     $effect(() => {
-        if (keywordSearch.trim() || selectedStatus !== "all" || selectedPosition !== "all") {
+        if (
+            keywordSearch.trim() ||
+            selectedStatus !== "all" ||
+            selectedPosition !== "all"
+        ) {
             debouncedSearch(keywordSearch, selectedStatus, selectedPosition);
         } else {
             searchResults = [];
@@ -173,14 +184,14 @@
     const handleTiepNhan = async () => (newInterns = await APITiepNhan());
 
     const handleExport = async () => {
-            const blob = await ExportInterns();
-            const url = window.URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            window.URL.revokeObjectURL(url);
+        const blob = await ExportInterns();
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        window.URL.revokeObjectURL(url);
     };
 
     const handleAddSupervisor = async () => {
@@ -514,7 +525,9 @@
                 <div class="card bg-base-100 shadow">
                     <div class="card-body">
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <button class="btn btn-outline" onclick={handleExport}
+                            <button
+                                class="btn btn-outline"
+                                onclick={handleExport}
                                 >Xuất danh sách thực tập sinh</button
                             >
                             <button
@@ -544,9 +557,6 @@
                                     bind:value={dailyDate}
                                 />
                             </div>
-                            <button class="btn btn-primary"
-                                >Xuất danh sách</button
-                            >
                         </div>
                         <div class="mt-4 overflow-x-auto">
                             <table class="table">
@@ -898,6 +908,9 @@
 <dialog class="modal" bind:this={modalAddAccount}>
     <div class="modal-box w-11/12 max-w-xl">
         <h3 class="font-bold text-lg">Thêm tài khoản giám sát</h3>
+        {#if $apiSuccessFalse}
+            <p class="text-center text-error">{$apiSuccessFalse}</p>
+        {/if}
         <div class="mt-4 grid grid-cols-1">
             <StudentIdGroup
                 bind:studentIds={supervisorStudentIds}
@@ -906,8 +919,10 @@
             />
         </div>
         <div class="modal-action">
-            <button class="btn btn-primary" disabled={!isBtnAddAccount} onclick={handleAddSupervisor}
-                >Tạo tài khoản</button
+            <button
+                class="btn btn-primary"
+                disabled={!isBtnAddSupervisor}
+                onclick={handleAddSupervisor}>Thêm giám sát</button
             >
             <form method="dialog">
                 <button class="btn">Hủy</button>
