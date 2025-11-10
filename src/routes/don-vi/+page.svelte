@@ -1,14 +1,15 @@
 <script lang="ts">
     import { Logout, StudentIdGroup, apiSuccessFalse } from "$lib";
     import {
-        APITiepNhan,
+        GetApplicationForm,
         type NewIntern,
         completeEarly,
         SubmitTimekeeping,
         FilterInterns,
         ExportInterns,
         AddSupervisor,
-        type InternDetail
+        ApproveDepartment,
+        type InternDetail,
     } from "./api";
     import { invalidateAll } from "$app/navigation";
 
@@ -181,7 +182,11 @@
         }
     });
 
-    const handleTiepNhan = async () => (newInterns = await APITiepNhan());
+    const handleGetApplicationForm = async () => {
+        const response = await GetApplicationForm();
+        if (response.success) newInterns = response.data?.applicationForm || [];
+        else newInterns = [];
+    };
 
     const handleExport = async () => {
         const blob = await ExportInterns();
@@ -201,6 +206,16 @@
         if (response.success) {
             modalAddAccount.close();
             supervisorStudentIds = [""];
+        }
+    };
+
+    const handleApprove = async () => {
+        if (selectedNewInternIds.length === 0) return;
+
+        const response = await ApproveDepartment(selectedNewInternIds);
+        if (response.success) {
+            await handleGetApplicationForm();
+            selectedNewInternIds = [];
         }
     };
 </script>
@@ -625,7 +640,7 @@
                 name="my_tabs"
                 id="tab-intern"
                 class="peer hidden"
-                onclick={handleTiepNhan}
+                onclick={handleGetApplicationForm}
             />
             <div class="peer-checked:flex hidden flex-col p-4 gap-6">
                 <div class="flex items-center justify-between lg:hidden">
@@ -655,10 +670,17 @@
                     <div class="card-body">
                         <div class="flex items-center justify-between w-full">
                             <div class="flex items-center gap-2">
-                                <button class="btn btn-primary"
+                                <button 
+                                    class="btn btn-primary"
+                                    disabled={selectedNewInternIds.length === 0}
+                                    onclick={handleApprove}
                                     >Tiếp nhận</button
                                 >
-                                <button class="btn btn-error">Từ chối</button>
+                                <button 
+                                    class="btn btn-error"
+                                    disabled={selectedNewInternIds.length === 0}
+                                    >Từ chối</button
+                                >
                             </div>
                             <div class="flex items-center">
                                 <div class="badge badge-primary">

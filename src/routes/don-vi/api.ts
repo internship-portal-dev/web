@@ -32,11 +32,12 @@ type Timekeeping = {
 }
 
 type PageInfo = {
-	nextCursor: string | null,
-	prevCursor: string | null,
-	nextPage: boolean,
-	prevPage: boolean,
+    nextCursor: string | null,
+    prevCursor: string | null,
+    nextPage: boolean,
+    prevPage: boolean,
 }
+
 
 
 
@@ -62,6 +63,10 @@ type FilterInternsResponse = {
     pageinfo: PageInfo
 }
 
+type GetApplicationForm = {
+    applicationForm: NewIntern[]
+}
+
 
 
 
@@ -77,46 +82,16 @@ export async function completeEarly(studentCode: string): Promise<BaseResponse> 
     return response.data;
 }
 
-export async function APITiepNhan(): Promise<NewIntern[]> {
+export async function GetApplicationForm(): Promise<BaseResponse<GetApplicationForm>> {
+    const response = await baseCallAPI.get("applicationform/application-form",{ params: { type: "donvi" } });
 
-    const mockData: NewIntern[] = [
-        {
-            "fullName": "Nguyễn Văn A",
-            "studentCode": "SV001",
-            "faculty": "Công nghệ thông tin",
-            "department": "Phát triển phần mềm",
-            "position": "Thực tập Frontend"
-        },
-        {
-            "fullName": "Trần Thị B",
-            "studentCode": "SV002",
-            "faculty": "Kinh tế",
-            "department": "Marketing",
-            "position": "Thực tập Marketing Online"
-        },
-        {
-            "fullName": "Phạm Minh C",
-            "studentCode": "SV003",
-            "faculty": "Cơ khí",
-            "department": "Cơ điện tử",
-            "position": "Thực tập Thiết kế CAD"
-        },
-        {
-            "fullName": "Lê Thị D",
-            "studentCode": "SV004",
-            "faculty": "Ngoại ngữ",
-            "department": "Tiếng Anh thương mại",
-            "position": "Thực tập Biên phiên dịch"
-        },
-        {
-            "fullName": "Võ Đức E",
-            "studentCode": "SV005",
-            "faculty": "Điện - Điện tử",
-            "department": "Tự động hóa",
-            "position": "Thực tập Kỹ thuật viên"
-        }
-    ]
-    return Promise.resolve(mockData)
+    if (response.data.success) return response.data;
+    return {
+        success: false,
+        message: response.data.message,
+        data: { applicationForm: [] }
+    };
+
 }
 
 export const SubmitTimekeeping = async (data: TimekeepingRequest): Promise<BaseResponse> => {
@@ -144,10 +119,19 @@ export const ExportInterns = async (): Promise<Blob> => {
     return response.data;
 }
 
-export const AddSupervisor = async (studentcode: string[]) : Promise<BaseResponse> => {
+export const AddSupervisor = async (studentcode: string[]): Promise<BaseResponse> => {
     const response = await baseCallAPI.post("account/add-supervisor", { StudentCode: studentcode })
 
     if (!response.data.success) apiSuccessFalse.set(response.data.message)
     else apiSuccessTrue.set(response.data.message);
     return response.data;
 }
+
+export const ApproveDepartment = async (studentCodes: string[]): Promise<BaseResponse> => {
+    const response = await baseCallAPI.post("applicationform/approve-department", { StudentCodes: studentCodes });
+
+    if (!response.data.success) apiSuccessFalse.set(response.data.message);
+    else apiSuccessTrue.set(response.data.message);
+    return response.data;
+}
+
