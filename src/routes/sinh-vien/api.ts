@@ -8,9 +8,21 @@ export type AddSeminarRequest = {
     studentCodeGroup: string[]
 }
 
-export const AddSeminar = async (data: AddSeminarRequest): Promise<BaseResponse> => {
+export type changeInfo = {
+    oldPass: string,
+    newPass: string,
+}
+
+export const addSeminar = async (data: AddSeminarRequest): Promise<BaseResponse> => {
     const response = await baseCallAPI.post<BaseResponse>("seminar/add-seminar", data);
 
+    if (!response.data.success) apiSuccessFalse.set(response.data.message)
+    else apiSuccessTrue.set(response.data.message);
+    return response.data;
+}
+
+export const changeInfo = async (data: changeInfo) => {
+    const response = await baseCallAPI.post<BaseResponse>("account/change-info", data);
     if (!response.data.success) apiSuccessFalse.set(response.data.message)
     else apiSuccessTrue.set(response.data.message);
     return response.data;

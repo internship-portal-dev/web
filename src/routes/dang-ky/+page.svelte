@@ -1,8 +1,9 @@
 <script lang="ts">
 	let { data } = $props();
 	import { env } from "$env/dynamic/public";
-	import { SubmitForm } from "./api";
+	import { submitForm } from "./api";
 	import type {Department, Faculty, Position, Response  } from "./+page";
+	import { apiSuccessFalse } from "$lib";
 
 	let selectedFacultyId = $state<number | null>(null);
 	let selectedDepartmentId = $state<number | null>(null);
@@ -64,8 +65,9 @@
 			selectedPositionId !== null,
 	);
 
-	const handleSubmit = async () => {
-		await SubmitForm({
+	const handleSubmit = async (e: Event) => {
+		e.preventDefault();  
+		await submitForm({
 			studentCode: studentId,
 			fullName,
 			class: className,
@@ -320,6 +322,10 @@
 							{/each}
 						</select>
 					</div>
+
+					{#if $apiSuccessFalse}
+						<p class="text-center text-error">{$apiSuccessFalse}</p>
+					{/if}
 
 					<div class="form-control mt-6 justify-end flex">
 						<button

@@ -14,7 +14,7 @@ export type ApplicationFormRequest = {
     isFirst: boolean;
 }
 
-export const SubmitForm = async (data: ApplicationFormRequest): Promise<BaseResponse> => {
+export const submitForm = async (data: ApplicationFormRequest): Promise<BaseResponse> => {
     const response = await baseCallAPI.post<BaseResponse>("applicationform/submit", data);
     
     if(!response.data.success)  apiSuccessFalse.set(response.data.message)

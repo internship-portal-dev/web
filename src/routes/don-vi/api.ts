@@ -1,5 +1,4 @@
-import { baseCallAPI, apiSuccessFalse, apiSuccessTrue } from "$lib";
-import type { BaseResponse } from "$lib";
+import { baseCallAPI,type BaseResponse ,apiSuccessFalse, apiSuccessTrue } from "$lib";
 
 export type NewIntern = {
     fullName: string
@@ -82,7 +81,7 @@ export async function completeEarly(studentCode: string): Promise<BaseResponse> 
     return response.data;
 }
 
-export async function GetApplicationForm(): Promise<BaseResponse<GetApplicationForm>> {
+export async function getApplicationForm(): Promise<BaseResponse<GetApplicationForm>> {
     const response = await baseCallAPI.get("applicationform/application-form",{ params: { type: "donvi" } });
 
     if (response.data.success) return response.data;
@@ -94,7 +93,7 @@ export async function GetApplicationForm(): Promise<BaseResponse<GetApplicationF
 
 }
 
-export const SubmitTimekeeping = async (data: TimekeepingRequest): Promise<BaseResponse> => {
+export const submitTimekeeping = async (data: TimekeepingRequest): Promise<BaseResponse> => {
     const response = await baseCallAPI.post<BaseResponse>("intern/timekeeping", data);
 
     if (!response.data.success) apiSuccessFalse.set(response.data.message)
@@ -102,7 +101,7 @@ export const SubmitTimekeeping = async (data: TimekeepingRequest): Promise<BaseR
     return response.data;
 }
 
-export const FilterInterns = async (data: FilterInternsRequest, signal?: AbortSignal): Promise<BaseResponse<FilterInternsResponse>> => {
+export const filterInterns = async (data: FilterInternsRequest, signal?: AbortSignal): Promise<BaseResponse<FilterInternsResponse>> => {
     const response = await baseCallAPI.get<BaseResponse<FilterInternsResponse>>("intern/filter-intern", { params: data, signal });
 
     if (!response.data.success) apiSuccessFalse.set(response.data.message)
@@ -110,7 +109,7 @@ export const FilterInterns = async (data: FilterInternsRequest, signal?: AbortSi
     return response.data;
 }
 
-export const ExportInterns = async (): Promise<Blob> => {
+export const exportInterns = async (): Promise<Blob> => {
     const response = await baseCallAPI.get("intern/export", {
         params: { type: "donvi" },
         responseType: 'blob'
@@ -119,7 +118,7 @@ export const ExportInterns = async (): Promise<Blob> => {
     return response.data;
 }
 
-export const AddSupervisor = async (studentcode: string[]): Promise<BaseResponse> => {
+export const addSupervisor = async (studentcode: string[]): Promise<BaseResponse> => {
     const response = await baseCallAPI.post("account/add-supervisor", { StudentCode: studentcode })
 
     if (!response.data.success) apiSuccessFalse.set(response.data.message)
@@ -127,7 +126,7 @@ export const AddSupervisor = async (studentcode: string[]): Promise<BaseResponse
     return response.data;
 }
 
-export const ApproveDepartment = async (studentCodes: string[]): Promise<BaseResponse> => {
+export const approveDepartment = async (studentCodes: string[]): Promise<BaseResponse> => {
     const response = await baseCallAPI.post("applicationform/approve-department", { StudentCodes: studentCodes });
 
     if (!response.data.success) apiSuccessFalse.set(response.data.message);

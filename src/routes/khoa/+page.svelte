@@ -1,52 +1,144 @@
 <script lang="ts">
-    import { Logout } from "$lib";
-
-    type Student = {
-        id: string;
-        fullName: string;
-        avatar: string;
-        batch: string;
-        hoursTotals: number;
-        hoursThisMonth: number;
-        faculty: string;
-        department: string;
-        status: string;
-    };
+    import { logout, apiSuccessFalse } from "$lib";
+    import type { Student } from "./+page";
+    import {
+        filterInterns,
+        type InternDetail,
+        exportReport,
+        approveFaculty,
+        type NewIntern,
+        getApplicationForm,
+    } from "./api";
 
     let { data } = $props();
     let modalInfo: HTMLDialogElement;
-    let selectedStudent = $state<Student | null>(null);
 
     let keywordSearch = $state("");
     let selecteddepartment = $state("all");
     let selectedStatus = $state("all");
-    let selectedFaculty = $state("all");
 
-    const APILogout = async () => await Logout();
+    let newInterns = $state<NewIntern[]>([]);
+    let selectedNewInternIds = $state<string[]>([]);
 
-    const filteredInterns = $derived.by(() => {
-        return data.students.filter((i) => {
-            const matchKeyword =
-                i.fullName
-                    .toLowerCase()
-                    .includes(keywordSearch.toLowerCase()) ||
-                i.studentCode
-                    .toLowerCase()
-                    .includes(keywordSearch.toLowerCase());
+    let searchResults = $state<InternDetail[]>([]);
+    let abortController: AbortController | null = null;
 
-            const matchdepartment =
-                selecteddepartment === "all" ||
-                i.department === selecteddepartment;
-            const matchStatus =
-                selectedStatus === "all" || i.status === selectedStatus;
-            const matchFaculty =
-                selectedFaculty === "all" || i.faculty === selectedFaculty;
-
-            return (
-                matchKeyword && matchdepartment && matchStatus && matchFaculty
+    function selectNewIntern(code: string) {
+        if (selectedNewInternIds.includes(code)) {
+            selectedNewInternIds = selectedNewInternIds.filter(
+                (c) => c !== code,
             );
-        });
+        } else {
+            selectedNewInternIds = [...selectedNewInternIds, code];
+        }
+    }
+
+    function selectAllNewInterns() {
+        if (selectedNewInternIds.length === newInterns.length) {
+            selectedNewInternIds = [];
+        } else {
+            selectedNewInternIds = newInterns.map((n) => n.studentCode);
+        }
+    }
+
+    const APILogout = async () => await logout();
+
+    const displayedStudents = $derived.by((): InternDetail[] => {
+        if (
+            keywordSearch.trim() ||
+            selectedStatus !== "all" ||
+            selecteddepartment !== "all"
+        ) {
+            return searchResults;
+        } else {
+            return data.details?.students ?? [];
+        }
     });
+
+    const departments = $derived(
+        Array.from(
+            new Set(
+                (data.details?.students ?? []).map(
+                    (s: Student) => s.department,
+                ),
+            ),
+        ),
+    );
+
+    const debouncedSearch = (() => {
+        let timeout: ReturnType<typeof setTimeout>;
+        return async (keyword: string, status: string, department: string) => {
+            clearTimeout(timeout);
+            if (abortController) abortController.abort();
+            abortController = new AbortController();
+
+            timeout = setTimeout(async () => {
+                const params: any = {
+                    keyword,
+                    type: "khoa",
+                    pageinfo: data.details?.pageInfo ?? {
+                        nextCursor: null,
+                        prevCursor: null,
+                        nextPage: false,
+                        prevPage: false,
+                    },
+                };
+
+                if (status !== "all") params.status = status;
+                if (department !== "all") params.department = department;
+
+                const result = await filterInterns(
+                    params,
+                    abortController!.signal,
+                );
+                if (result.success && result.data) {
+                    searchResults = result.data.students;
+                } else {
+                    searchResults = [];
+                }
+            }, 1000);
+        };
+    })();
+
+    $effect(() => {
+        if (
+            keywordSearch.trim() ||
+            selectedStatus !== "all" ||
+            selecteddepartment !== "all"
+        ) {
+            debouncedSearch(keywordSearch, selectedStatus, selecteddepartment);
+        } else {
+            searchResults = [];
+        }
+    });
+
+    const handleExport = async () => {
+        const blob = await exportReport();
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "danh-sach-thuc-tap-sinh-khoa.xlsx";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        window.URL.revokeObjectURL(url);
+    };
+
+    const handleGetApplicationForm = async () => {
+        const response = await getApplicationForm();
+        if (response.success) newInterns = response.data?.applicationForm || [];
+        else newInterns = [];
+    };
+
+    const handleApprove = async () => {
+        if (selectedNewInternIds.length === 0) return;
+
+        const response = await approveFaculty(selectedNewInternIds);
+        if (response.success) {
+            await handleGetApplicationForm();
+            selectedNewInternIds = [];
+        }
+    };
 </script>
 
 <div class="drawer lg:drawer-open">
@@ -90,19 +182,19 @@
                         <div class="stat">
                             <div class="stat-title">Tổng số thực tập sinh</div>
                             <div class="stat-value">
-                                {data.departments.length}
+                                {data.stats.total}
                             </div>
                         </div>
                         <div class="stat">
                             <div class="stat-title">Ngừng thực tập</div>
                             <div class="stat-value text-warning">
-                                {data.statusPause}
+                                {data.stats.paused}
                             </div>
                         </div>
                         <div class="stat">
                             <div class="stat-title">Đang thực tập</div>
                             <div class="stat-value text-success">
-                                {data.statusActive}
+                                {data.stats.active}
                             </div>
                         </div>
                     </div>
@@ -123,25 +215,24 @@
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        {#each data.departments as i}
+                                        {#each data.assign?.departments ?? [] as dept}
                                             <tr>
-                                                <td class="">{i.fullName}</td>
-                                                <td
-                                                    >{data.departments
-                                                        .length}</td
-                                                >
-                                                <td
-                                                    ><span
+                                                <td>{dept.fullName}</td>
+                                                <td>{dept.totalInterns}</td>
+                                                <td>
+                                                    <span
                                                         class="badge badge-success"
-                                                        >{i.activeCount}</span
-                                                    ></td
-                                                >
-                                                <td
-                                                    ><span
+                                                    >
+                                                        {dept.activeInterns}
+                                                    </span>
+                                                </td>
+                                                <td>
+                                                    <span
                                                         class="badge badge-warning"
-                                                        >{i.pausedCount}</span
-                                                    ></td
-                                                >
+                                                    >
+                                                        {dept.pausedInterns}
+                                                    </span>
+                                                </td>
                                             </tr>
                                         {/each}
                                     </tbody>
@@ -154,7 +245,7 @@
                 <div class="card bg-base-100 shadow">
                     <div class="card-body">
                         <div class="flex flex-col gap-3">
-                            <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
                                 <div class="form-control">
                                     <label
                                         class="input input-bordered flex items-center gap-2 w-full"
@@ -184,11 +275,11 @@
                                         class="select select-bordered"
                                         bind:value={selecteddepartment}
                                     >
-                                        <option value="all">Đơn vị</option>
-                                        {#each data.departments as p}
-                                            <option value={p.fullName}
-                                                >{p.fullName}</option
-                                            >
+                                        <option value="all"
+                                            >Đơn vị: Tất cả</option
+                                        >
+                                        {#each departments as dept}
+                                            <option value={dept}>{dept}</option>
                                         {/each}
                                     </select>
                                 </div>
@@ -197,25 +288,13 @@
                                         class="select select-bordered"
                                         bind:value={selectedStatus}
                                     >
-                                        <option value="all">Trạng thái</option>
+                                        <option value="all"
+                                            >Trạng thái: Tất cả</option
+                                        >
                                         <option value="active"
                                             >Đang thực tập</option
                                         >
                                         <option value="paused">Tạm ngưng</option
-                                        >
-                                    </select>
-                                </div>
-                                <div class="form-control">
-                                    <select
-                                        class="select select-bordered"
-                                        bind:value={selectedFaculty}
-                                    >
-                                        <option value="all">Khoa</option>
-                                        <option value="Công nghệ thông tin"
-                                            >Công nghệ thông tin</option
-                                        >
-                                        <option value="Điện tử - cơ điện"
-                                            >Điện tử - cơ điện</option
                                         >
                                     </select>
                                 </div>
@@ -239,7 +318,7 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    {#each filteredInterns as p}
+                                    {#each displayedStudents as student}
                                         <tr>
                                             <td>
                                                 <div
@@ -249,39 +328,40 @@
                                                         <div
                                                             class="font-medium"
                                                         >
-                                                            {p.fullName}
+                                                            {student.fullName}
                                                         </div>
                                                         <div
                                                             class="text-sm opacity-70"
                                                         >
-                                                            Tổng: {p.hoursTotals}
+                                                            Tổng: {student.hoursTotals}h
                                                         </div>
                                                     </div>
                                                 </div>
                                             </td>
-                                            <td>{p.studentCode}</td>
-                                            <td>{p.class}</td>
-                                            <td>{p.phoneNumber}</td>
-                                            <td>{p.email}</td>
-                                            <td>{p.idCard}</td>
-                                            <td>{p.isFirst}</td>
-                                            <td>{p.faculty}</td>
-                                            <td>{p.department}</td>
-                                            <td>{p.position}</td>
+                                            <td>{student.studentCode}</td>
+                                            <td>{student.class}</td>
+                                            <td>{student.phoneNumber}</td>
+                                            <td>{student.email}</td>
+                                            <td>{student.idCard}</td>
+                                            <td
+                                                >{student.isFirst
+                                                    ? "Có"
+                                                    : "Không"}</td
+                                            >
+                                            <td>{student.faculty}</td>
+                                            <td>{student.department}</td>
+                                            <td>{student.position}</td>
                                             <td>
-                                                {#if p.status === "active"}
-                                                    <div
-                                                        class="badge badge-success whitespace-nowrap"
-                                                    >
-                                                        Đang thực tập
-                                                    </div>
-                                                {:else}
-                                                    <div
-                                                        class="badge badge-warning whitespace-nowrap"
-                                                    >
-                                                        Đã ngừng
-                                                    </div>
-                                                {/if}
+                                                <div
+                                                    class="badge {student.status ===
+                                                    'active'
+                                                        ? 'badge-success'
+                                                        : 'badge-warning'} whitespace-nowrap"
+                                                >
+                                                    {student.status === "active"
+                                                        ? "Đang thực tập"
+                                                        : "Tạm ngừng"}
+                                                </div>
                                             </td>
                                         </tr>
                                     {/each}
@@ -290,12 +370,43 @@
                         </div>
                     </div>
                 </div>
-                <div class="flex justify-center">
-                    <div class="join">
-                        <button class="join-item btn">«</button>
-                        <button class="join-item btn">Page 22</button>
-                        <button class="join-item btn">»</button>
-                    </div>
+                <div class="flex justify-center mt-4">
+                    {#if data.details?.pageInfo}
+                        <div class="btn-group">
+                            {#if data.details.pageInfo.prevCursor}
+                                <a
+                                    class="btn"
+                                    href={"?prev=" +
+                                        encodeURIComponent(
+                                            data.details.pageInfo.prevCursor,
+                                        )}
+                                    aria-label="Prev page">« Prev</a
+                                >
+                            {:else}
+                                <button
+                                    class="btn btn-disabled"
+                                    disabled
+                                    aria-label="Prev page">« Prev</button
+                                >
+                            {/if}
+                            {#if data.details.pageInfo.nextCursor}
+                                <a
+                                    class="btn"
+                                    href={"?next=" +
+                                        encodeURIComponent(
+                                            data.details.pageInfo.nextCursor,
+                                        )}
+                                    aria-label="Next page">Next »</a
+                                >
+                            {:else}
+                                <button
+                                    class="btn btn-disabled"
+                                    disabled
+                                    aria-label="Next page">Next »</button
+                                >
+                            {/if}
+                        </div>
+                    {/if}
                 </div>
             </div>
         </div>
@@ -333,13 +444,13 @@
                 </div>
                 <div class="card bg-base-100 shadow">
                     <div class="card-body">
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <button class="btn btn-outline"
-                                >Xuất báo cáo toàn khoa</button
+                        <div class="grid grid-cols-1 md:grid-cols-1 gap-4">
+                            <button
+                                class="btn btn-outline"
+                                onclick={handleExport}
                             >
-                            <button class="btn btn-outline"
-                                >Xuất danh sách theo đơn vị</button
-                            >
+                                Xuất báo cáo toàn khoa
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -352,34 +463,97 @@
                 name="my_tabs"
                 id="tab-intern"
                 class="peer hidden"
+                onclick={handleGetApplicationForm}
             />
             <div class="peer-checked:flex hidden flex-col p-4 gap-6">
+                <div class="flex items-center justify-between lg:hidden">
+                    <h2 class="text-base font-semibold">Xác nhận</h2>
+                    <label
+                        for="my-drawer"
+                        class="btn btn-ghost btn-sm"
+                        aria-label="Mở tab"
+                    >
+                        <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke-width="1.5"
+                            stroke="currentColor"
+                            class="w-5 h-5"
+                        >
+                            <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"
+                            />
+                        </svg>
+                    </label>
+                </div>
                 <div class="card bg-base-100 shadow">
                     <div class="card-body">
                         <div class="flex items-center justify-between w-full">
                             <div class="flex items-center gap-2">
-                                <button class="btn btn-outline"
-                                    >Xác nhận tất cả</button
+                                <button
+                                    class="btn btn-primary"
+                                    disabled={selectedNewInternIds.length === 0}
+                                    onclick={handleApprove}
+                                    >Xác nhận</button
                                 >
-                                <button class="btn btn-primary">Lưu</button>
+                                <button
+                                    class="btn btn-error"
+                                    disabled={selectedNewInternIds.length === 0}
+                                    >Từ chối</button
+                                >
+                            </div>
+                            <div class="flex items-center">
+                                <div class="badge badge-primary">
+                                    Đã chọn {selectedNewInternIds.length}
+                                </div>
                             </div>
                         </div>
+
+                        {#if $apiSuccessFalse}
+                            <p class="text-center text-error">{$apiSuccessFalse}</p>
+                        {/if}
 
                         <div class="overflow-x-auto mt-4">
                             <table class="table">
                                 <thead>
                                     <tr>
+                                        <th class="w-8">
+                                            <input
+                                                type="checkbox"
+                                                class="checkbox"
+                                                checked={selectedNewInternIds.length ===
+                                                    newInterns.length &&
+                                                    newInterns.length > 0}
+                                                onchange={selectAllNewInterns}
+                                                aria-label="Chọn tất cả"
+                                            />
+                                        </th>
                                         <th>Sinh viên</th>
-                                        <th>MSSV</th>
                                         <th>Khoa</th>
                                         <th>Đơn vị</th>
-                                        <th>Năm</th>
-                                        <th class="text-right">Hành động</th>
+                                        <th>Vị trí</th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    {#each filteredInterns as p}
+                                    {#each newInterns as p (p.studentCode)}
                                         <tr>
+                                            <td>
+                                                <input
+                                                    type="checkbox"
+                                                    class="checkbox"
+                                                    checked={selectedNewInternIds.includes(
+                                                        p.studentCode,
+                                                    )}
+                                                    onchange={() =>
+                                                        selectNewIntern(
+                                                            p.studentCode,
+                                                        )}
+                                                    aria-label={`Chọn ${p.fullName}`}
+                                                />
+                                            </td>
                                             <td>
                                                 <div
                                                     class="flex items-center gap-3"
@@ -393,31 +567,19 @@
                                                         <div
                                                             class="text-sm opacity-70"
                                                         >
-                                                            Tổng: {p.hoursTotals}
+                                                            {p.studentCode}
                                                         </div>
                                                     </div>
                                                 </div>
                                             </td>
-                                            <td>{p.studentCode}</td>
                                             <td>{p.faculty}</td>
                                             <td>{p.department}</td>
-                                            <td
-                                                >{p.batch
-                                                    ? p.batch.slice(0, 4)
-                                                    : ""}</td
-                                            >
+                                            <td>{p.position}</td>
                                         </tr>
                                     {/each}
                                 </tbody>
                             </table>
                         </div>
-                    </div>
-                </div>
-                <div class="flex justify-center">
-                    <div class="join">
-                        <button class="join-item btn">«</button>
-                        <button class="join-item btn">Page 22</button>
-                        <button class="join-item btn">»</button>
                     </div>
                 </div>
             </div>

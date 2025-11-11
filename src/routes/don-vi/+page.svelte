@@ -1,14 +1,14 @@
 <script lang="ts">
-    import { Logout, StudentIdGroup, apiSuccessFalse } from "$lib";
+    import { logout, StudentIdGroup, apiSuccessFalse } from "$lib";
     import {
-        GetApplicationForm,
+        getApplicationForm,
         type NewIntern,
         completeEarly,
-        SubmitTimekeeping,
-        FilterInterns,
-        ExportInterns,
-        AddSupervisor,
-        ApproveDepartment,
+        submitTimekeeping,
+        filterInterns,
+        exportInterns,
+        addSupervisor,
+        approveDepartment,
         type InternDetail,
     } from "./api";
     import { invalidateAll } from "$app/navigation";
@@ -112,7 +112,7 @@
         modalCompleteEarly.showModal();
     };
 
-    const handleLogout = async () => await Logout();
+    const handleLogout = async () => await logout();
 
     const handleCompleteEarly = async () => {
         if (!selectedCompleteStudent?.studentCode) return;
@@ -123,7 +123,7 @@
     };
 
     const handleTimekeeping = async () => {
-        await SubmitTimekeeping({
+        await submitTimekeeping({
             timekeepings: [
                 {
                     studentCode: selectedStudent!.studentCode,
@@ -144,7 +144,7 @@
                 hours,
             }));
         if (timekeepings.length === 0) return;
-        await SubmitTimekeeping({ timekeepings });
+        await submitTimekeeping({ timekeepings });
     };
 
     const debouncedSearch = (() => {
@@ -157,7 +157,7 @@
                 const params: any = { keyword, type: "donvi", limit: 1000 };
                 if (status !== "all") params.status = status;
                 if (position !== "all") params.position = position;
-                const result = await FilterInterns(
+                const result = await filterInterns(
                     params,
                     abortController!.signal,
                 );
@@ -183,16 +183,17 @@
     });
 
     const handleGetApplicationForm = async () => {
-        const response = await GetApplicationForm();
+        const response = await getApplicationForm();
         if (response.success) newInterns = response.data?.applicationForm || [];
         else newInterns = [];
     };
 
     const handleExport = async () => {
-        const blob = await ExportInterns();
+        const blob = await exportInterns();
         const url = window.URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
+        a.download = "danh-sach-thuc-tap-sinh-don-vi.xlsx";
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
@@ -202,7 +203,7 @@
     const handleAddSupervisor = async () => {
         if (supervisorStudentIds.length <= 1) return;
 
-        const response = await AddSupervisor(supervisorStudentIds);
+        const response = await addSupervisor(supervisorStudentIds);
         if (response.success) {
             modalAddAccount.close();
             supervisorStudentIds = [""];
@@ -212,7 +213,7 @@
     const handleApprove = async () => {
         if (selectedNewInternIds.length === 0) return;
 
-        const response = await ApproveDepartment(selectedNewInternIds);
+        const response = await approveDepartment(selectedNewInternIds);
         if (response.success) {
             await handleGetApplicationForm();
             selectedNewInternIds = [];
@@ -470,7 +471,7 @@
                             {#if data.details.pageInfo.prevCursor}
                                 <a
                                     class="btn"
-                                    href={"?cursor=" +
+                                    href={"?prev=" +
                                         encodeURIComponent(
                                             data.details.pageInfo.prevCursor,
                                         )}
@@ -486,7 +487,7 @@
                             {#if data.details.pageInfo.nextCursor}
                                 <a
                                     class="btn"
-                                    href={"?cursor=" +
+                                    href={"?next=" +
                                         encodeURIComponent(
                                             data.details.pageInfo.nextCursor,
                                         )}
@@ -622,6 +623,9 @@
                                 </tbody>
                             </table>
                         </div>
+                        {#if $apiSuccessFalse}
+                            <p class="text-center text-error">{$apiSuccessFalse}</p>
+                        {/if}
                         <div class="card-actions justify-end">
                             <button
                                 class="btn btn-primary"
@@ -670,13 +674,12 @@
                     <div class="card-body">
                         <div class="flex items-center justify-between w-full">
                             <div class="flex items-center gap-2">
-                                <button 
+                                <button
                                     class="btn btn-primary"
                                     disabled={selectedNewInternIds.length === 0}
-                                    onclick={handleApprove}
-                                    >Tiếp nhận</button
+                                    onclick={handleApprove}>Tiếp nhận</button
                                 >
-                                <button 
+                                <button
                                     class="btn btn-error"
                                     disabled={selectedNewInternIds.length === 0}
                                     >Từ chối</button
@@ -688,6 +691,10 @@
                                 </div>
                             </div>
                         </div>
+
+                        {#if $apiSuccessFalse}
+                            <p class="text-center text-error">{$apiSuccessFalse}</p>
+                        {/if}
 
                         <div class="overflow-x-auto mt-4">
                             <table class="table">
@@ -868,7 +875,7 @@
             <strong>{selectedStudent?.fullName}</strong>
         </p>
 
-        <div class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class=" grid grid-cols-1 md:grid-cols-2 gap-4">
             <div class="form-control">
                 <label class="label" for="tk-date"
                     ><span class="label-text">Ngày</span></label
@@ -896,6 +903,9 @@
                 </select>
             </div>
         </div>
+        {#if $apiSuccessFalse}
+            <p class="text-center text-error">{$apiSuccessFalse}</p>
+        {/if}
         <div class="modal-action">
             <button class="btn btn-primary" onclick={handleTimekeeping}
                 >Lưu</button
@@ -916,6 +926,9 @@
             >
             ({selectedCompleteStudent?.studentCode}) là hoàn thành sớm?
         </p>
+        {#if $apiSuccessFalse}
+            <p class="text-center text-error">{$apiSuccessFalse}</p>
+        {/if}
         <div class="modal-action">
             <button class="btn btn-primary" onclick={handleCompleteEarly}
                 >Hoàn thành sớm</button

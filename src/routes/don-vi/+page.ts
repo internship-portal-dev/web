@@ -38,11 +38,18 @@ type ResponseStats = {
 	paused: number
 }
 
-export const load: PageLoad = async ({ parent }) => {
+export const load: PageLoad = async ({ parent, url }) => {
 	await parent();
 
+	const next = url.searchParams.get('next');
+	const prev = url.searchParams.get('prev');
 	const limit = env.PUBLIC_VITE_LIMIT_PAGINATION;
-	const response_details = await loadAPI.get<BaseResponse<ResponseDetails>>("intern/get-details-intern", { params: { limit, type: "donvi" } });
+	
+	const detailsParams: any = { limit, type: "donvi" };
+	if (next) detailsParams.next = next;
+	if (prev) detailsParams.prev = prev;
+	
+	const response_details = await loadAPI.get<BaseResponse<ResponseDetails>>("intern/get-details-intern", { params: detailsParams });
 	const response_stats = await loadAPI.get<BaseResponse<ResponseStats>>("intern/get-stats", { params: { type: "donvi" } })
 
 	if (response_details.data.success && response_details.data.data

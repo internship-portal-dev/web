@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { Logout } from "$lib";
+    import { logout } from "$lib";
 
     type Department = {
         id: string;
@@ -116,7 +116,7 @@
     }
 
     const HandleLogout = async () => {
-        await Logout();
+        await logout();
     };
 </script>
 
