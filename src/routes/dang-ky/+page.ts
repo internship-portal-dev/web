@@ -26,7 +26,7 @@ export type Response = {
 }
 
 export const load: PageLoad = async () => {
-	const response = await loadAPI.get<BaseResponse<Response>>("applicationform/get-data-form");
+	const response = await loadAPI.get<BaseResponse<Response>>("organization/get-structure");
 	if (response.data.success && response.data.data) {
 		return {
 			faculties: response.data.data.faculties,

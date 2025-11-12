@@ -1,123 +1,253 @@
 <script lang="ts">
-    import { logout } from "$lib";
+    import { logout, apiSuccessFalse } from "$lib";
+    import { addLecturer, addDepartment, addFaculty, editDepartment } from "./api";
+    import type { PageData } from "./$types";
 
-    type Department = {
-        id: string;
-        name: string;
-        faculty: string;
-    };
-
-    type Faculty = {
-        id: string;
-        name: string;
-    };
+    let { data }: { data: PageData } = $props();
 
     let modalAddDepartment: HTMLDialogElement;
     let modalAddFaculty: HTMLDialogElement;
+    let modalAddAccount: HTMLDialogElement;
+    let modalEditDepartment: HTMLDialogElement;
+    let modalEditFaculty: HTMLDialogElement;
+    let modalDeleteDepartment: HTMLDialogElement;
+    let modalDeleteFaculty: HTMLDialogElement;
 
-    let searchKeyword = $state("");
-    let searchFacultyKeyword = $state("");
-    let selectedFaculty = $state("all");
+    let selectedDepartment = $state<{
+        id: number;
+        name: string;
+        idFaculty: number | null;
+    } | null>(null);
+    let selectedFaculty = $state<{ id: number; name: string } | null>(null);
+
     let newDepartmentName = $state("");
-    let newDepartmentFaculty = $state("");
+    let newDepartmentFaculty = $state<number | null>(null);
     let newFacultyName = $state("");
 
-    let departments = $state<Department[]>([
-        { id: "1", name: "Phòng Công nghệ thông tin", faculty: "Khoa CNTT" },
-        {
-            id: "2",
-            name: "Phòng Nghiên cứu và Phát triển",
-            faculty: "Khoa CNTT",
-        },
-        { id: "3", name: "Phòng Kế toán", faculty: "Khoa Kinh tế" },
-    ]);
+    let oldDepartmentName = $state("");
+    let oldDepartmentFaculty = $state<number | null>(null);
 
-    let faculties = $state<Faculty[]>([
-        { id: "1", name: "Khoa CNTT" },
-        { id: "2", name: "Khoa Kinh tế" },
-        { id: "3", name: "Khoa Ngoại ngữ" },
-    ]);
+    let isAddDepartmentValid = $derived(newDepartmentName.trim() !== "");
+    let isAddFacultyValid = $derived(newFacultyName.trim() !== "");
+    let isEditDepartmentValid = $derived(
+        selectedDepartment !== null && 
+        newDepartmentName.trim() !== "" &&
+        (newDepartmentName.trim() !== oldDepartmentName.trim() || newDepartmentFaculty !== oldDepartmentFaculty)
+    );
+    let isEditFacultyValid = $derived(
+        selectedFaculty !== null && selectedFaculty.name.trim() !== "",
+    );
 
-    let departmentPage = $state(1);
-    let facultyPage = $state(1);
-    const itemsPerPage = 10;
+    function openAddDepartmentModal() {
+        newDepartmentName = "";
+        newDepartmentFaculty = null;
+        modalAddDepartment.showModal();
+    }
 
-    let filteredDepartments = $derived(
+    function openAddFacultyModal() {
+        newFacultyName = "";
+        modalAddFaculty.showModal();
+    }
+
+    function openEditDepartmentModal(department: {
+        id: number;
+        name: string;
+        idFaculty: number | null;
+    }) {
+        selectedDepartment = { ...department };
+        oldDepartmentName = department.name;
+        newDepartmentName = department.name;
+        oldDepartmentFaculty = department.idFaculty;
+        newDepartmentFaculty = department.idFaculty;
+        modalEditDepartment.showModal();
+    }
+
+    function openEditFacultyModal(faculty: { id: number; name: string }) {
+        selectedFaculty = { ...faculty };
+        modalEditFaculty.showModal();
+    }
+
+    function openDeleteDepartmentModal(department: {
+        id: number;
+        name: string;
+        idFaculty: number | null;
+    }) {
+        selectedDepartment = { ...department };
+        modalDeleteDepartment.showModal();
+    }
+
+    function openDeleteFacultyModal(faculty: { id: number; name: string }) {
+        selectedFaculty = { ...faculty };
+        modalDeleteFaculty.showModal();
+    }
+
+    let newAccountFullName = $state("");
+    let newAccountLecturerCode = $state("");
+    let newAccountPhoneNumber = $state("");
+    let newAccountSelectedFaculty = $state<number | null>(null);
+    let newAccountSelectedDepartment = $state<number | null>(null);
+
+    let departments = $derived(data.departments);
+    let faculties = $derived(data.faculties);
+
+    let fullNameError = $state("");
+    let lecturerCodeError = $state("");
+    let phoneNumberError = $state("");
+
+    let fullNameTouched = $state(false);
+    let lecturerCodeTouched = $state(false);
+    let phoneNumberTouched = $state(false);
+
+    function validateFullName(value: string): string {
+        const trimmed = value.trim();
+        if (trimmed === "") return "Họ và tên không được để trống";
+        if (trimmed.length < 4) return "Họ và tên phải có ít nhất 4 ký tự";
+        return "";
+    }
+
+    function validateLecturerCode(value: string): string {
+        const trimmed = value.trim();
+        if (trimmed === "") return "Mã giảng viên không được để trống";
+        if (trimmed.length < 9) return "Mã giảng viên phải từ 9-11 ký tự";
+        if (trimmed.length > 11) return "Mã giảng viên phải từ 9-11 ký tự";
+        return "";
+    }
+
+    function validatePhoneNumber(value: string): string {
+        const trimmed = value.trim();
+        if (trimmed === "") return "Số điện thoại không được để trống";
+        if (trimmed.length < 10)
+            return "Số điện thoại phải có ít nhất 10 ký tự";
+        if (trimmed.length > 13) return "Số điện thoại tối đa 13 ký tự";
+        return "";
+    }
+
+    $effect(() => {
+        if (fullNameTouched) {
+            fullNameError = validateFullName(newAccountFullName);
+        }
+    });
+
+    $effect(() => {
+        if (lecturerCodeTouched) {
+            lecturerCodeError = validateLecturerCode(newAccountLecturerCode);
+        }
+    });
+
+    $effect(() => {
+        if (phoneNumberTouched) {
+            phoneNumberError = validatePhoneNumber(newAccountPhoneNumber);
+        }
+    });
+
+    let isAddAccountFormValid = $derived(
+        newAccountFullName.trim() !== "" &&
+            newAccountLecturerCode.trim() !== "" &&
+            newAccountPhoneNumber.trim() !== "" &&
+            newAccountSelectedDepartment !== null &&
+            fullNameError === "" &&
+            lecturerCodeError === "" &&
+            phoneNumberError === "",
+    );
+
+    let availableDepartmentsForAccount = $derived(
         departments.filter(
             (d) =>
-                (selectedFaculty === "all" || d.faculty === selectedFaculty) &&
-                d.name.toLowerCase().includes(searchKeyword.toLowerCase()),
+                d.idFaculty === newAccountSelectedFaculty ||
+                d.idFaculty === null,
         ),
     );
 
-    let filteredFaculties = $derived(
-        faculties.filter((f) =>
-            f.name.toLowerCase().includes(searchFacultyKeyword.toLowerCase()),
-        ),
-    );
+    function openAddAccountModal() {
+        modalAddAccount.showModal();
+    }
 
-    let paginatedDepartments = $derived(
-        filteredDepartments.slice(
-            (departmentPage - 1) * itemsPerPage,
-            departmentPage * itemsPerPage,
-        ),
-    );
+    async function handleAddAccount() {
+        if (!isAddAccountFormValid || newAccountSelectedDepartment === null)
+            return;
 
-    let paginatedFaculties = $derived(
-        filteredFaculties.slice(
-            (facultyPage - 1) * itemsPerPage,
-            facultyPage * itemsPerPage,
-        ),
-    );
+        const result = await addLecturer({
+            fullName: newAccountFullName,
+            lecturerCode: newAccountLecturerCode,
+            phoneNumber: newAccountPhoneNumber,
+            idDepartment: newAccountSelectedDepartment,
+        });
 
-    let totalDepartmentPages = $derived(
-        Math.ceil(filteredDepartments.length / itemsPerPage),
-    );
-    let totalFacultyPages = $derived(
-        Math.ceil(filteredFaculties.length / itemsPerPage),
-    );
-
-    function addDepartment() {
-        if (newDepartmentName && newDepartmentFaculty) {
-            departments = [
-                ...departments,
-                {
-                    id: (departments.length + 1).toString(),
-                    name: newDepartmentName,
-                    faculty: newDepartmentFaculty,
-                },
-            ];
-            newDepartmentName = "";
-            newDepartmentFaculty = "";
-            modalAddDepartment.close();
+        if (result.success) {
+            newAccountFullName = "";
+            newAccountLecturerCode = "";
+            newAccountPhoneNumber = "";
+            newAccountSelectedFaculty = null;
+            newAccountSelectedDepartment = null;
+            fullNameError = "";
+            lecturerCodeError = "";
+            phoneNumberError = "";
+            fullNameTouched = false;
+            lecturerCodeTouched = false;
+            phoneNumberTouched = false;
+            modalAddAccount.close();
         }
-    }
-
-    function addFaculty() {
-        if (newFacultyName) {
-            faculties = [
-                ...faculties,
-                {
-                    id: (faculties.length + 1).toString(),
-                    name: newFacultyName,
-                },
-            ];
-            newFacultyName = "";
-            modalAddFaculty.close();
-        }
-    }
-
-    function deleteDepartment(id: string) {
-        departments = departments.filter((dept) => dept.id !== id);
-    }
-
-    function deleteFaculty(id: string) {
-        faculties = faculties.filter((faculty) => faculty.id !== id);
     }
 
     const HandleLogout = async () => {
         await logout();
     };
+
+    async function handleAddDepartment() {
+        if (!isAddDepartmentValid) return;
+
+        const result = await addDepartment({
+            name: newDepartmentName,
+            idFaculty: newDepartmentFaculty,
+        });
+
+        if (result.success) {
+            newDepartmentName = "";
+            newDepartmentFaculty = null;
+            modalAddDepartment.close();
+        }
+    }
+
+    async function handleAddFaculty() {
+        if (!isAddFacultyValid) return;
+
+        const result = await addFaculty(newFacultyName);
+
+        if (result.success) {
+            newFacultyName = "";
+            modalAddFaculty.close();
+        }
+    }
+
+    async function handleEditDepartment() {
+        if (!isEditDepartmentValid || !selectedDepartment) return;
+
+        const result = await editDepartment({
+            oldName: oldDepartmentName,
+            newName: newDepartmentName,
+            oldIdFaculty: oldDepartmentFaculty,
+            newIdFaculty: newDepartmentFaculty,
+        });
+
+        if (result.success) {
+            modalEditDepartment.close();
+        }
+    }
+
+    async function handleDeleteDepartment() {
+        if (!selectedDepartment) return;
+
+        const result = await editDepartment({
+            oldName: selectedDepartment.name,
+            newName: "",
+            oldIdFaculty: selectedDepartment.idFaculty,
+            newIdFaculty: null,
+        });
+
+        if (result.success) {
+            modalDeleteDepartment.close();
+        }
+    }
 </script>
 
 <div class="drawer lg:drawer-open">
@@ -158,7 +288,9 @@
                 <div class="card bg-base-100 shadow">
                     <div class="card-body">
                         <div class="grid grid-cols-1 gap-4">
-                            <button class="btn btn-outline"
+                            <button
+                                class="btn btn-outline"
+                                onclick={openAddAccountModal}
                                 >Thêm tài khoản</button
                             >
                         </div>
@@ -171,12 +303,12 @@
             <input
                 type="radio"
                 name="admin_tabs"
-                id="tab-donvi"
+                id="tab-tonghop"
                 class="peer hidden"
             />
             <div class="peer-checked:flex hidden flex-col p-4 gap-4">
                 <div class="flex items-center justify-between lg:hidden">
-                    <h2 class="text-base font-semibold">Đơn vị</h2>
+                    <h2 class="text-base font-semibold">Tổng hợp</h2>
                     <label
                         for="admin-drawer"
                         class="btn btn-ghost btn-sm"
@@ -202,50 +334,11 @@
                 <div class="card bg-base-100 shadow">
                     <div class="card-body">
                         <div class="flex flex-col gap-4">
-                            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-                                <div class="form-control">
-                                    <label
-                                        class="input input-bordered flex items-center gap-2 w-full"
-                                    >
-                                        <svg
-                                            xmlns="http://www.w3.org/2000/svg"
-                                            viewBox="0 0 24 24"
-                                            fill="currentColor"
-                                            class="w-5 h-5 opacity-70"
-                                        >
-                                            <path
-                                                fill-rule="evenodd"
-                                                d="M10.5 3.75a6.75 6.75 0 1 0 4.21 12.036l4.252 4.253a.75.75 0 1 0 1.06-1.06l-4.253-4.252A6.75 6.75 0 0 0 10.5 3.75Zm-5.25 6.75a5.25 5.25 0 1 1 10.5 0 5.25 5.25 0 0 1-10.5 0Z"
-                                                clip-rule="evenodd"
-                                            />
-                                        </svg>
-                                        <input
-                                            type="text"
-                                            class="grow"
-                                            placeholder="Tìm kiếm đơn vị"
-                                            bind:value={searchKeyword}
-                                        />
-                                    </label>
-                                </div>
-                                <div class="form-control">
-                                    <select
-                                        class="select select-bordered w-full"
-                                        bind:value={selectedFaculty}
-                                    >
-                                        <option value="all">Khoa: Tất cả</option
-                                        >
-                                        {#each faculties as faculty}
-                                            <option value={faculty.name}
-                                                >{faculty.name}</option
-                                            >
-                                        {/each}
-                                    </select>
-                                </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                                 <div class="form-control">
                                     <button
                                         class="btn btn-primary w-full"
-                                        onclick={() =>
-                                            modalAddDepartment.showModal()}
+                                        onclick={openAddDepartmentModal}
                                     >
                                         <svg
                                             xmlns="http://www.w3.org/2000/svg"
@@ -264,145 +357,10 @@
                                         Thêm đơn vị
                                     </button>
                                 </div>
-                            </div>
-
-                            <div class="overflow-x-auto">
-                                <table class="table">
-                                    <thead>
-                                        <tr>
-                                            <th>Tên đơn vị</th>
-                                            <th>Khoa</th>
-                                            <th>Hành động</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {#each paginatedDepartments as dept}
-                                            <tr>
-                                                <td>{dept.name}</td>
-                                                <td>{dept.faculty}</td>
-                                                <td>
-                                                    <button
-                                                        class="btn btn-ghost btn-sm text-red-500 hover:text-red-700"
-                                                        onclick={() =>
-                                                            deleteDepartment(
-                                                                dept.id,
-                                                            )}
-                                                        aria-label="Xóa đơn vị"
-                                                    >
-                                                        <svg
-                                                            xmlns="http://www.w3.org/2000/svg"
-                                                            class="w-5 h-5"
-                                                            fill="none"
-                                                            viewBox="0 0 24 24"
-                                                            stroke="currentColor"
-                                                        >
-                                                            <path
-                                                                stroke-linecap="round"
-                                                                stroke-linejoin="round"
-                                                                stroke-width="2"
-                                                                d="M6 18L18 6M6 6l12 12"
-                                                            />
-                                                        </svg>
-                                                    </button>
-                                                </td>
-                                            </tr>
-                                        {/each}
-                                    </tbody>
-                                </table>
-                                {#if totalDepartmentPages > 1}
-                                    <div
-                                        class="flex justify-center items-center gap-2 mt-4"
-                                    >
-                                        <button
-                                            class="btn btn-sm"
-                                            disabled={departmentPage === 1}
-                                            onclick={() => departmentPage--}
-                                            >«</button
-                                        >
-                                        <span
-                                            >{departmentPage} / {totalDepartmentPages}</span
-                                        >
-                                        <button
-                                            class="btn btn-sm"
-                                            disabled={departmentPage ===
-                                                totalDepartmentPages}
-                                            onclick={() => departmentPage++}
-                                            >»</button
-                                        >
-                                    </div>
-                                {/if}
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div>
-            <input
-                type="radio"
-                name="admin_tabs"
-                id="tab-khoa"
-                class="peer hidden"
-            />
-            <div class="peer-checked:flex hidden flex-col p-4 gap-4">
-                <div class="flex items-center justify-between lg:hidden">
-                    <h2 class="text-base font-semibold">Khoa</h2>
-                    <label
-                        for="admin-drawer"
-                        class="btn btn-ghost btn-sm"
-                        aria-label="Mở tab"
-                    >
-                        <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            stroke-width="1.5"
-                            stroke="currentColor"
-                            class="w-5 h-5"
-                        >
-                            <path
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"
-                            />
-                        </svg>
-                    </label>
-                </div>
-
-                <div class="card bg-base-100 shadow">
-                    <div class="card-body">
-                        <div class="flex flex-col gap-4">
-                            <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
-                                <div class="form-control">
-                                    <label
-                                        class="input input-bordered flex items-center gap-2 w-full"
-                                    >
-                                        <svg
-                                            xmlns="http://www.w3.org/2000/svg"
-                                            viewBox="0 0 24 24"
-                                            fill="currentColor"
-                                            class="w-5 h-5 opacity-70"
-                                        >
-                                            <path
-                                                fill-rule="evenodd"
-                                                d="M10.5 3.75a6.75 6.75 0 1 0 4.21 12.036l4.252 4.253a.75.75 0 1 0 1.06-1.06l-4.253-4.252A6.75 6.75 0 0 0 10.5 3.75Zm-5.25 6.75a5.25 5.25 0 1 1 10.5 0 5.25 5.25 0 0 1-10.5 0Z"
-                                                clip-rule="evenodd"
-                                            />
-                                        </svg>
-                                        <input
-                                            type="text"
-                                            class="grow"
-                                            placeholder="Tìm kiếm khoa"
-                                            bind:value={searchFacultyKeyword}
-                                        />
-                                    </label>
-                                </div>
                                 <div class="form-control">
                                     <button
                                         class="btn btn-primary w-full"
-                                        onclick={() =>
-                                            modalAddFaculty.showModal()}
+                                        onclick={openAddFacultyModal}
                                     >
                                         <svg
                                             xmlns="http://www.w3.org/2000/svg"
@@ -426,66 +384,55 @@
                             <div class="overflow-x-auto">
                                 <table class="table">
                                     <thead>
-                                            <tr>
-                                                <th>Tên khoa</th>
-                                                <th>Hành động</th>
-                                            </tr>
+                                        <tr>
+                                            <th>Khoa</th>
+                                            <th>Tên đơn vị</th>
+                                            <th>Hành động</th>
+                                        </tr>
                                     </thead>
                                     <tbody>
-                                        {#each paginatedFaculties as faculty}
+                                        {#if departments.length === 0}
                                             <tr>
-                                                <td>{faculty.name}</td>
-                                                <td>
-                                                    <button
-                                                        class="btn btn-ghost btn-sm text-red-500 hover:text-red-700"
-                                                        onclick={() =>
-                                                            deleteFaculty(
-                                                                faculty.id,
-                                                            )}
-                                                        aria-label="Xóa khoa"
-                                                    >
-                                                        <svg
-                                                            xmlns="http://www.w3.org/2000/svg"
-                                                            class="w-5 h-5"
-                                                            fill="none"
-                                                            viewBox="0 0 24 24"
-                                                            stroke="currentColor"
-                                                        >
-                                                            <path
-                                                                stroke-linecap="round"
-                                                                stroke-linejoin="round"
-                                                                stroke-width="2"
-                                                                d="M6 18L18 6M6 6l12 12"
-                                                            />
-                                                        </svg>
-                                                    </button>
-                                                </td>
+                                                <td
+                                                    colspan="3"
+                                                    class="text-center"
+                                                    >Chưa có dữ liệu</td
+                                                >
                                             </tr>
-                                        {/each}
+                                        {:else}
+                                            {#each departments as department}
+                                                <tr>
+                                                    <td>
+                                                        {#if department.idFaculty}
+                                                            {faculties.find(
+                                                                (f) =>
+                                                                    f.id ===
+                                                                    department.idFaculty,
+                                                            )?.name || ""}
+                                                        {/if}
+                                                    </td>
+                                                    <td>{department.name}</td>
+                                                    <td>
+                                                        <button
+                                                            class="btn btn-sm btn-ghost"
+                                                            onclick={() =>
+                                                                openEditDepartmentModal(
+                                                                    department,
+                                                                )}>Sửa</button
+                                                        >
+                                                        <button
+                                                            class="btn btn-sm btn-ghost text-error"
+                                                            onclick={() =>
+                                                                openDeleteDepartmentModal(
+                                                                    department,
+                                                                )}>Xóa</button
+                                                        >
+                                                    </td>
+                                                </tr>
+                                            {/each}
+                                        {/if}
                                     </tbody>
                                 </table>
-                                {#if totalFacultyPages > 1}
-                                    <div
-                                        class="flex justify-center items-center gap-2 mt-4"
-                                    >
-                                        <button
-                                            class="btn btn-sm"
-                                            disabled={facultyPage === 1}
-                                            onclick={() => facultyPage--}
-                                            >«</button
-                                        >
-                                        <span
-                                            >{facultyPage} / {totalFacultyPages}</span
-                                        >
-                                        <button
-                                            class="btn btn-sm"
-                                            disabled={facultyPage ===
-                                                totalFacultyPages}
-                                            onclick={() => facultyPage++}
-                                            >»</button
-                                        >
-                                    </div>
-                                {/if}
                             </div>
                         </div>
                     </div>
@@ -523,7 +470,7 @@
             </li>
             <li>
                 <label
-                    for="tab-donvi"
+                    for="tab-tonghop"
                     class="flex items-center gap-3 p-3 rounded-lg hover:bg-base-300 cursor-pointer"
                 >
                     <svg
@@ -540,26 +487,7 @@
                             d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"
                         />
                     </svg>
-                    Đơn vị
-                </label>
-            </li>
-            <li>
-                <label
-                    for="tab-khoa"
-                    class="flex items-center gap-3 p-3 rounded-lg hover:bg-base-300 cursor-pointer"
-                >
-                    <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        class="w-5 h-5"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor"
-                    >
-                        <path
-                            d="M4.26 10.147a60.436 60.436 0 00-.491 6.347A48.627 48.627 0 0112 20.904a48.627 48.627 0 018.232-4.41 60.46 60.46 0 00-.491-6.347m-15.482 0a50.57 50.57 0 00-2.658-.813A59.905 59.905 0 0112 3.493a59.902 59.902 0 0110.399 5.84c-.896.248-1.783.52-2.658.814m-15.482 0A50.697 50.697 0 0112 13.489a50.702 50.702 0 017.74-3.342M6.75 15a.75.75 0 100-1.5.75.75 0 000 1.5zm0 0v-3.675A55.378 55.378 0 0112 8.443m-7.007 11.55A5.981 5.981 0 006.75 15.75v-1.5"
-                        />
-                    </svg>
-                    Khoa
+                    Tổng hợp
                 </label>
             </li>
 
@@ -592,46 +520,41 @@
 <dialog bind:this={modalAddDepartment} class="modal">
     <div class="modal-box">
         <h3 class="font-bold text-lg mb-4">Thêm đơn vị mới</h3>
+        {#if $apiSuccessFalse}
+            <p class="text-center text-error">{$apiSuccessFalse}</p>
+        {/if}
         <div class="flex flex-col gap-4">
-            <div class="form-control w-full">
-                <label class="label" for="department-name">
-                    <span class="label-text">Tên đơn vị</span>
-                </label>
+            <label class="floating-label w-full">
+                <span>Tên đơn vị <span class="text-red-500">*</span></span>
                 <input
-                    id="department-name"
                     type="text"
                     class="input input-bordered w-full"
                     placeholder="Nhập tên đơn vị"
                     bind:value={newDepartmentName}
                 />
-            </div>
-            <div class="form-control w-full">
-                <label class="label" for="department-faculty">
-                    <span class="label-text">Khoa</span>
-                </label>
+            </label>
+            <label class="floating-label w-full">
+                <span>Khoa</span>
                 <select
-                    id="department-faculty"
                     class="select select-bordered w-full"
                     bind:value={newDepartmentFaculty}
                 >
-                    <option disabled selected value="">Chọn khoa</option>
+                    <option value={null}>Không thuộc khoa nào</option>
                     {#each faculties as faculty}
-                        <option value={faculty.name}>{faculty.name}</option>
+                        <option value={faculty.id}>{faculty.name}</option>
                     {/each}
                 </select>
-            </div>
+            </label>
         </div>
         <div class="modal-action">
             <form method="dialog">
                 <div class="flex gap-2">
-                    <button
-                        class="btn"
-                        onclick={() => modalAddDepartment.close()}>Hủy</button
-                    >
+                    <button class="btn" onclick={() => apiSuccessFalse.set("")}>Hủy</button>
                     <button
                         type="button"
                         class="btn btn-primary"
-                        onclick={addDepartment}>Thêm</button
+                        disabled={!isAddFacultyValid}
+                        onclick={handleAddFaculty}>Thêm</button
                     >
                 </div>
             </form>
@@ -645,30 +568,274 @@
 <dialog bind:this={modalAddFaculty} class="modal">
     <div class="modal-box">
         <h3 class="font-bold text-lg mb-4">Thêm khoa mới</h3>
+        {#if $apiSuccessFalse}
+            <p class="text-center text-error">{$apiSuccessFalse}</p>
+        {/if}
         <div class="flex flex-col gap-4">
-            <div class="form-control w-full">
-                <label class="label" for="faculty-name">
-                    <span class="label-text">Tên khoa</span>
-                </label>
+            <label class="floating-label w-full">
+                <span>Tên khoa <span class="text-red-500">*</span></span>
                 <input
-                    id="faculty-name"
                     type="text"
                     class="input input-bordered w-full"
                     placeholder="Nhập tên khoa"
                     bind:value={newFacultyName}
                 />
-            </div>
+            </label>
         </div>
         <div class="modal-action">
             <form method="dialog">
                 <div class="flex gap-2">
-                    <button class="btn" onclick={() => modalAddFaculty.close()}
+                    <button class="btn" onclick={() => { apiSuccessFalse.set(""); modalAddAccount.close(); }}>Hủy</button>
+                    <button
+                        type="button"
+                        class="btn btn-primary"
+                        disabled={!isAddAccountFormValid}
+                        onclick={handleAddAccount}>Thêm</button
+                    >
+                </div>
+            </form>
+        </div>
+    </div>
+    <form method="dialog" class="modal-backdrop">
+        <button>Đóng</button>
+    </form>
+</dialog>
+
+<dialog bind:this={modalEditDepartment} class="modal">
+    <div class="modal-box">
+        <h3 class="font-bold text-lg mb-4">Sửa đơn vị</h3>
+        {#if $apiSuccessFalse}
+            <p class="text-center text-error">{$apiSuccessFalse}</p>
+        {/if}
+        {#if selectedDepartment}
+            <div class="flex flex-col gap-4">
+                <label class="floating-label w-full">
+                    <span>Tên đơn vị <span class="text-red-500">*</span></span>
+                    <input
+                        type="text"
+                        class="input input-bordered w-full"
+                        placeholder="Nhập tên đơn vị"
+                        bind:value={newDepartmentName}
+                    />
+                </label>
+                <label class="floating-label w-full">
+                    <span>Khoa</span>
+                    <select
+                        class="select select-bordered w-full"
+                        bind:value={newDepartmentFaculty}
+                    >
+                        <option value={null}>Không thuộc khoa nào</option>
+                        {#each faculties as faculty}
+                            <option value={faculty.id}>{faculty.name}</option>
+                        {/each}
+                    </select>
+                </label>
+                {#if newDepartmentName.trim() === oldDepartmentName.trim() && newDepartmentFaculty === oldDepartmentFaculty}
+                    <p class="text-warning text-sm">Vui lòng thay đổi ít nhất một giá trị để lưu</p>
+                {/if}
+            </div>
+        {/if}
+        <div class="modal-action">
+            <form method="dialog">
+                <div class="flex gap-2">
+                    <button class="btn" onclick={() => apiSuccessFalse.set("")}>Hủy</button>
+                    <button
+                        type="button"
+                        class="btn btn-primary"
+                        disabled={!isEditDepartmentValid}
+                        onclick={handleEditDepartment}>Lưu</button
+                    >
+                </div>
+            </form>
+        </div>
+    </div>
+    <form method="dialog" class="modal-backdrop">
+        <button>Đóng</button>
+    </form>
+</dialog>
+
+<dialog bind:this={modalEditFaculty} class="modal">
+    <div class="modal-box">
+        <h3 class="font-bold text-lg mb-4">Sửa khoa</h3>
+        {#if selectedFaculty}
+            <div class="flex flex-col gap-4">
+                <label class="floating-label w-full">
+                    <span>Tên khoa <span class="text-red-500">*</span></span>
+                    <input
+                        type="text"
+                        class="input input-bordered w-full"
+                        placeholder="Nhập tên khoa"
+                        bind:value={selectedFaculty.name}
+                    />
+                </label>
+            </div>
+        {/if}
+        <div class="modal-action">
+            <form method="dialog">
+                <div class="flex gap-2">
+                    <button class="btn">Hủy</button>
+                    <button
+                        type="button"
+                        class="btn btn-primary"
+                        disabled={!isEditFacultyValid}>Lưu</button
+                    >
+                </div>
+            </form>
+        </div>
+    </div>
+    <form method="dialog" class="modal-backdrop">
+        <button>Đóng</button>
+    </form>
+</dialog>
+
+<dialog bind:this={modalDeleteDepartment} class="modal">
+    <div class="modal-box">
+        <h3 class="font-bold text-lg mb-4">Xác nhận xóa đơn vị</h3>
+        {#if $apiSuccessFalse}
+            <p class="text-center text-error">{$apiSuccessFalse}</p>
+        {/if}
+        {#if selectedDepartment}
+            <p class="py-4">
+                Bạn có chắc chắn muốn xóa đơn vị <strong
+                    >{selectedDepartment.name}</strong
+                > không?
+            </p>
+        {/if}
+        <div class="modal-action">
+            <form method="dialog">
+                <div class="flex gap-2">
+                    <button class="btn" onclick={() => apiSuccessFalse.set("")}>Hủy</button>
+                    <button type="button" class="btn btn-error" onclick={handleDeleteDepartment}>Xóa</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <form method="dialog" class="modal-backdrop">
+        <button>Đóng</button>
+    </form>
+</dialog>
+
+<dialog bind:this={modalDeleteFaculty} class="modal">
+    <div class="modal-box">
+        <h3 class="font-bold text-lg mb-4">Xác nhận xóa khoa</h3>
+        {#if selectedFaculty}
+            <p class="py-4">
+                Bạn có chắc chắn muốn xóa khoa <strong
+                    >{selectedFaculty.name}</strong
+                > không?
+            </p>
+        {/if}
+        <div class="modal-action">
+            <form method="dialog">
+                <div class="flex gap-2">
+                    <button class="btn">Hủy</button>
+                    <button type="button" class="btn btn-error">Xóa</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <form method="dialog" class="modal-backdrop">
+        <button>Đóng</button>
+    </form>
+</dialog>
+
+<dialog bind:this={modalAddAccount} class="modal">
+    <div class="modal-box">
+        <h3 class="font-bold text-lg">Thêm tài khoản giảng viên</h3>
+        {#if $apiSuccessFalse}
+            <p class="text-center text-error">{$apiSuccessFalse}</p>
+        {/if}
+        <div class="flex flex-col gap-4">
+            <div class="w-full">
+                <label class="floating-label w-full">
+                    <span>Họ và tên <span class="text-red-500">*</span></span>
+                    <input
+                        type="text"
+                        class="input input-bordered w-full"
+                        placeholder="Nhập họ và tên đầy đủ"
+                        bind:value={newAccountFullName}
+                        oninput={() => (fullNameTouched = true)}
+                        required
+                    />
+                </label>
+                {#if fullNameError && fullNameTouched}
+                    <span class="text-error text-sm">{fullNameError}</span>
+                {/if}
+            </div>
+            <div class="w-full">
+                <label class="floating-label w-full">
+                    <span
+                        >Mã giảng viên <span class="text-red-500">*</span></span
+                    >
+                    <input
+                        type="text"
+                        class="input input-bordered w-full"
+                        placeholder="Nhập mã giảng viên"
+                        bind:value={newAccountLecturerCode}
+                        oninput={() => (lecturerCodeTouched = true)}
+                        required
+                    />
+                </label>
+                {#if lecturerCodeError && lecturerCodeTouched}
+                    <span class="text-error text-sm">{lecturerCodeError}</span>
+                {/if}
+            </div>
+            <div class="w-full">
+                <label class="floating-label w-full">
+                    <span
+                        >Số điện thoại <span class="text-red-500">*</span></span
+                    >
+                    <input
+                        type="text"
+                        class="input input-bordered w-full"
+                        placeholder="Nhập số điện thoại"
+                        bind:value={newAccountPhoneNumber}
+                        oninput={() => (phoneNumberTouched = true)}
+                        required
+                    />
+                </label>
+                {#if phoneNumberError && phoneNumberTouched}
+                    <span class="text-error text-sm">{phoneNumberError}</span>
+                {/if}
+            </div>
+            <label class="floating-label w-full">
+                <span>Khoa <span class="text-red-500">*</span></span>
+                <select
+                    class="select select-bordered w-full"
+                    bind:value={newAccountSelectedFaculty}
+                    required
+                >
+                    <option value={null}>Chọn khoa</option>
+                    {#each faculties as faculty}
+                        <option value={faculty.id}>{faculty.name}</option>
+                    {/each}
+                </select>
+            </label>
+            <label class="floating-label w-full">
+                <span>Đơn vị <span class="text-red-500">*</span></span>
+                <select
+                    class="select select-bordered w-full"
+                    bind:value={newAccountSelectedDepartment}
+                    required
+                >
+                    <option value={null}>Chọn đơn vị</option>
+                    {#each availableDepartmentsForAccount as department}
+                        <option value={department.id}>{department.name}</option>
+                    {/each}
+                </select>
+            </label>
+        </div>
+        <div class="modal-action">
+            <form method="dialog">
+                <div class="flex gap-2">
+                    <button class="btn" onclick={() => modalAddAccount.close()}
                         >Hủy</button
                     >
                     <button
                         type="button"
                         class="btn btn-primary"
-                        onclick={addFaculty}>Thêm</button
+                        disabled={!isAddAccountFormValid}
+                        onclick={handleAddAccount}>Thêm</button
                     >
                 </div>
             </form>
