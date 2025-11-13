@@ -9,6 +9,7 @@ node_modules
 /build
 
 # Env
+.env
 .env.*
 !.env.production
 

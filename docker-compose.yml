@@ -1,0 +1,21 @@
+version: '3.8'
+
+services:
+  intern-manager-fe:
+    build:
+      context: ./intern-manager
+      dockerfile: Dockerfile
+    container_name: intern-manager-fe
+    ports:
+      - "${FE_PORT}:3000"
+    environment:
+      - NODE_ENV=${NODE_ENV}
+      - API_URL=${API_URL}
+      - PUBLIC_API_URL=${PUBLIC_API_URL}
+    restart: always
+    networks:
+      - intern-manager-network
+
+networks:
+  intern-manager-network:
+    driver: bridge

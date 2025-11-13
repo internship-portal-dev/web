@@ -1,0 +1,1 @@
+import{B as o}from"./IZq5YKnB.js";import{c as t,A as e}from"./Dp1pRcYw.js";import"./DU5Jm9HD.js";async function c(){(await t.post("auth/logout",{})).status&&(e.set(null),document.cookie="accessToken=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax",document.cookie="mjdwuw=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax"),o("/")}export{c as L};
